@@ -1652,7 +1652,8 @@
     const q = $('story-quiz').querySelector('.story__char');
     q.src = lvArt(lv, 'main'); q.alt = `공부하는 ${me} 덩찌`;
     const rc = $('story-rank').querySelector('.story__char');
-    rc.src = lvArt(lv, lv > 1 ? 'up' : 'still'); rc.alt = `신난 ${me} 덩찌`;   // 노비는 최하위라 신분상승 GIF 없음
+    // 노비는 최하위라 신분상승 GIF가 없음 → 04 기본과 확실히 달라 보이는 배부른 GIF(벌러덩 웃는 자세)로 예외 처리
+    rc.src = lvArt(lv, lv > 1 ? 'up' : 'full'); rc.alt = `신난 ${me} 덩찌`;
   }
 
   // ---------- 조건 적용: 03 시간대 · 04 퀴즈 일수 · 05 밥그릇 2상태 · 06 건너뛰기 · 08 덩찌 ----------
