@@ -44,10 +44,16 @@
   }
   .screen > * { position: absolute; }
 
-  /* 공개 배경: #FFC422 → white (58%) + 스포트라이트 */
+  /* 결과 색상 테마 (Figma 406:1108 노랑 · 코랄 · 파랑). 값은 JS THEMES에서 :root 변수로 넣음 */
+  :root {
+    --theme-bg: #ffc422; --theme-bg-0: rgba(255, 196, 34, 0);
+    --theme-card: #ffbf10; --theme-card-50: rgba(255, 191, 16, .5);
+    --theme-border-top: #ffb350; --theme-border-bottom: #ffc526;
+  }
+  /* 공개 배경: 테마색 → 58%에서 투명 (흰 화면 위) + 스포트라이트 */
   .bg-reveal {
     inset: 0; z-index: -2;
-    background: linear-gradient(to bottom, #ffc422 0%, #ffffff 58.005%);
+    background: linear-gradient(to bottom, var(--theme-bg) 0%, var(--theme-bg-0) 58.005%), #fff;
     opacity: 0; transition: opacity .6s ease-out;
   }
   .spotlight {
@@ -142,7 +148,15 @@
     opacity: 0; transition: opacity .3s;
   }
   .card.is-active::after { opacity: 1; }
-  .is-revealed .card.is-active::after { border-color: #ffb350; transition: none; }
+  /* 결과 카드 테두리: 1px 위 → 아래 그라데이션 (테마) */
+  .is-revealed .card.is-active::after {
+    border: 0; padding: 1px; transition: none;
+    background: linear-gradient(to bottom, var(--theme-border-top), var(--theme-border-bottom));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  /* 공유 이미지 만들 때(html2canvas는 mask를 못 그림): 단색 테두리로 대체 */
+  .is-capturing .card.is-active::after { padding: 0; background: none; -webkit-mask: none; mask: none; border: 1px solid var(--theme-border-top); }
   .card.is-active {
     top: 0; width: var(--active-w); height: var(--active-h);
     margin-left: calc((var(--card-w) - var(--active-w)) / 2);
@@ -187,7 +201,7 @@
 
   /* 결과 */
   .card__body--result {
-    background: linear-gradient(165.78deg, #ffbf10 4.54%, #fff2cf 87.22%);
+    background: linear-gradient(165.78deg, var(--theme-card) 4.54%, var(--theme-card-50) 87.22%);
     gap: 4px;
     visibility: hidden;
   }
@@ -1064,6 +1078,14 @@
       <div class="cond__row"><select name="era" aria-label="시대"></select><input type="number" name="rankNo" min="1" max="999" inputmode="numeric" aria-label="순위"> 위</div>
       <p class="cond__hint">참여하지 않으면 06 화면을 건너뛰고 진행 표시가 3칸</p>
     </div>
+    <div class="cond__field">
+      <p class="cond__label">결과 색상 <small>덩찌별 지정은 미정</small></p>
+      <div class="cond__seg">
+        <label><input type="radio" name="theme" value="yellow"><span>노랑</span></label>
+        <label><input type="radio" name="theme" value="coral"><span>코랄</span></label>
+        <label><input type="radio" name="theme" value="blue"><span>파랑</span></label>
+      </div>
+    </div>
     <p class="cond__result" id="cond-result" aria-live="polite"></p>
     <button class="cond__apply" type="submit">이 조건으로 처음부터 보기</button>
   </form>
@@ -1122,6 +1144,19 @@
   ].map(([time, sura, diligent, name, desc], i) => ({ no: i + 1, time, sura: !!sura, diligent: !!diligent, name, desc }));
   const ERAS = ['선사시대', '삼국시대', '고려시대', '조선시대', '일제강점기', '근대사', '현대사'];
   const BOWL_MIN = 50, QUIZ_MIN = 15;
+  // 결과 색상 테마 — particles: 공개 순간 파티클 (테마의 가장 진한 색 ↔ 흰색 번갈아). 카드와 같은 색이면 묻혀 보이지 않음
+  const THEMES = {
+    yellow: { bg: '#FFC422', card: '#FFBF10', border: ['#FFB350', '#FFC526'], particles: ['#FF8A00', '#FFFFFF'] },
+    coral:  { bg: '#FF8C82', card: '#FF7C70', border: ['#F56357', '#FF897F'], particles: ['#F56357', '#FFFFFF'] },
+    blue:   { bg: '#22C4FF', card: '#3FCCFF', border: ['#00A5E1', '#2FC8FF'], particles: ['#00A5E1', '#FFFFFF'] },
+  };
+  const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+  function applyTheme(key) {
+    const t = THEMES[key] || THEMES.yellow, r = document.documentElement;
+    r.dataset.theme = THEMES[key] ? key : 'yellow';
+    Object.entries({ '--theme-bg': t.bg, '--theme-bg-0': rgba(t.bg, 0), '--theme-card': t.card, '--theme-card-50': rgba(t.card, .5),
+      '--theme-border-top': t.border[0], '--theme-border-bottom': t.border[1] }).forEach(([k, v]) => r.style.setProperty(k, v));
+  }
   const qs = new URLSearchParams(location.search);
   const num = (k, d) => (qs.has(k) && qs.get(k) !== '' && !isNaN(+qs.get(k))) ? Math.max(0, Math.round(+qs.get(k))) : d;
   const COND = {
@@ -1131,6 +1166,7 @@
     ranked: qs.get('ranked') !== '0',
     era: ERAS.includes(qs.get('era')) ? qs.get('era') : '선사시대',
     rankNo: Math.max(1, num('rankNo', 24)),
+    theme: THEMES[qs.get('theme')] ? qs.get('theme') : 'yellow',
   };
   if (qs.get('line') === '2') Object.assign(COND, { time: 'night', bowl: 12, quiz: 20 });   // 예전 링크 호환: 한 줄 소개 2줄 예시(No.11)
   const pickDungzzi = c => DUNGZZI.find(d => d.time === c.time && d.sura === (c.bowl >= BOWL_MIN) && d.diligent === (c.quiz >= QUIZ_MIN));
@@ -1191,13 +1227,13 @@
   }
 
   function burst(container) {
-    const colors = ['#ff8a00', '#ffbf10', '#ffffff', '#ffc422'];
+    const colors = (THEMES[COND.theme] || THEMES.yellow).particles;
     for (let i = 0; i < 18; i++) {
       const dot = document.createElement('i');
       const ang = (i / 18) * Math.PI * 2 + Math.random() * .3;
       const dist = 95 + Math.random() * 45;
       const size = 5 + Math.random() * 6;
-      dot.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px;background:${colors[i % 4]}`;
+      dot.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px;background:${colors[i % colors.length]}`;
       container.appendChild(dot);
       animate(dot, [
         { opacity: 1, transform: 'translate(0,0) scale(1)' },
@@ -1513,7 +1549,8 @@
     let blob = null;
     try {
       if (window.html2canvas && card) {
-        const canvas = await html2canvas(card, { scale: 3, backgroundColor: null, logging: false });
+        const canvas = await html2canvas(card, { scale: 3, backgroundColor: null, logging: false,
+          onclone: doc => doc.getElementById('screen')?.classList.add('is-capturing') });
         blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
       }
     } catch (e) { blob = null; }
@@ -1586,6 +1623,7 @@
 
   // ---------- 조건 적용: 03 시간대 · 04 퀴즈 일수 · 05 밥그릇 2상태 · 06 건너뛰기 · 08 덩찌 ----------
   function applyCond() {
+    applyTheme(COND.theme);
     ACTIVE_TIME = COND.time;
     applyResult();
     $('story-quiz').querySelector('.story__title').innerHTML = `오늘의 퀴즈는<br><em>${COND.quiz}일</em> 풀었소`;
@@ -1607,7 +1645,7 @@
   function readForm() {
     const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+v || 0)));
     return { time: F.time.value || 'morning', bowl: n(F.bowl.value, 0, 999), quiz: n(F.quiz.value, 0, 31),
-             ranked: F.ranked.checked, era: F.era.value, rankNo: n(F.rankNo.value, 1, 999) };
+             ranked: F.ranked.checked, era: F.era.value, rankNo: n(F.rankNo.value, 1, 999), theme: F.theme.value || 'yellow' };
   }
   function previewCond() {
     const c = readForm(), d = pickDungzzi(c);
@@ -1618,13 +1656,13 @@
   }
   function fillForm() {
     F.time.value = COND.time; F.bowl.value = COND.bowl; F.quiz.value = COND.quiz;
-    F.ranked.checked = COND.ranked; F.era.value = COND.era; F.rankNo.value = COND.rankNo;
+    F.ranked.checked = COND.ranked; F.era.value = COND.era; F.rankNo.value = COND.rankNo; F.theme.value = COND.theme;
     previewCond();
   }
   function syncUrl() {
     try {
       const u = new URL(location.href), q = u.searchParams;
-      Object.entries({ time: COND.time, bowl: COND.bowl, quiz: COND.quiz, ranked: COND.ranked ? 1 : 0, era: COND.era, rankNo: COND.rankNo })
+      Object.entries({ time: COND.time, bowl: COND.bowl, quiz: COND.quiz, ranked: COND.ranked ? 1 : 0, era: COND.era, rankNo: COND.rankNo, theme: COND.theme })
         .forEach(([k, v]) => q.set(k, v));
       q.delete('line');
       history.replaceState(null, '', u);
