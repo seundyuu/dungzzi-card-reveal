@@ -453,7 +453,7 @@
 
   /* 03 앙부일구 그래프 (v2-stamp): 큰 덩찌 대신 해시계 카드 + 카드 위로 고개 내민 작은 덩찌 */
   .time .time__char, .time .time__shadow, .time[data-time] [data-only].time__char, .time[data-time] [data-only].time__shadow { display: none !important; }
-  .dial { left: 24px; top: 268px; width: 327px; height: 254px; box-sizing: border-box; padding: 20px 0 0; border-radius: 20px; background: #fffdf6; border: 1px solid #efe6cf; box-shadow: 0 6px 18px rgba(80, 60, 20, .12); display: flex; flex-direction: column; align-items: center; }
+  .dial { left: 24px; top: 268px; width: 327px; height: 254px; box-sizing: border-box; padding: 20px 0 0; border-radius: 20px; background: #fffdf6; display: flex; flex-direction: column; align-items: center; }
   .dial__svg { display: block; overflow: visible; width: 250px; height: 192px; }
   .dial__cap { margin-top: 4px; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 12px; }
   .time__mini { left: 258px; top: 196px; width: 104px; height: 104px; object-fit: cover; z-index: 2; }
@@ -549,8 +549,12 @@
   .story__art img { display: block; width: 100%; height: 100%; max-width: none; }
   .story__art--fade { left: -12px; top: 330.58px; width: 400px; height: 157.422px; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 45%, #fff 100%); }
   /* 04 퀴즈 도장판 (예시) */
-  .stamp { left: 28px; top: 150px; width: 319px; padding: 16px 14px 14px; border-radius: 20px; background: #fffdf6; box-shadow: 0 6px 18px rgba(80, 60, 20, .12); border: 1px solid #efe6cf; }
-  .stamp__head { text-align: center; font-size: 15px; font-weight: 600; color: #6b5b3e; margin-bottom: 10px; letter-spacing: -.2px; }
+  .stamp { left: 28px; top: 150px; width: 319px; padding: 16px 14px 14px; border-radius: 20px; background: #fffdf6; }
+  /* 덩찌 그림체에 맞춘 손그림 테두리 (검정 #333 2.5px + 살짝 떨리는 선) */
+  .ink-defs { position: absolute; }
+  .ink-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .ink-frame rect { fill: none; stroke: #333; stroke-width: 2.5; }
+  .stamp__head { text-align: center; font-size: 15px; font-weight: 700; color: #333; margin-bottom: 10px; letter-spacing: -.2px; }
   .stamp__head b { color: #ff8a00; }
   .stamp__week, .stamp__days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; text-align: center; }
   .stamp__week span { font-size: 11px; color: #a89b80; padding-bottom: 4px; }
@@ -858,21 +862,21 @@
       <img class="time__char" data-only="morning" src="assets/level/2-hungry.png" alt="덩찌">
       <img class="time__char" data-only="afternoon" src="assets/level/2-hungry.png" alt="덩찌">
       <img class="time__char" data-only="night" src="assets/level/2-hungry.png" alt="덩찌">
+      <svg class="ink-defs" width="0" height="0" aria-hidden="true"><filter id="ink-a" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
       <!-- 앙부일구(해시계) 그래프: 십이시진별 공부량 + 가장 많이 공부한 시진에 그림자 바늘 -->
       <div class="dial" aria-label="시간대별 공부량 해시계 그래프">
+        <svg class="ink-frame" aria-hidden="true"><rect width="100%" height="100%" rx="20" filter="url(#ink-a)"/></svg>
         <svg class="dial__svg" viewBox="0 0 300 230" width="300" height="230" aria-hidden="true">
-          <defs>
-            <linearGradient id="dial-bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b56c"/><stop offset="1" stop-color="#9c7432"/></linearGradient>
-            <linearGradient id="dial-inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e2bf"/></linearGradient>
-          </defs>
-          <rect x="112" y="196" width="76" height="12" rx="3" fill="#8a6a2e"/>
-          <rect x="84" y="206" width="132" height="12" rx="6" fill="#6f5424"/>
-          <path d="M14 66 A136 128 0 0 0 286 66 Z" fill="url(#dial-bronze)"/>
-          <path d="M24 66 A126 116 0 0 0 276 66 Z" fill="url(#dial-inner)"/>
-          <g id="dial-segs"></g>
-          <g id="dial-labels" font-size="11" font-weight="600" text-anchor="middle" fill="#9b8a66"></g>
-          <path d="M14 66 L286 66" stroke="#7a5a22" stroke-width="5" stroke-linecap="round"/>
-          <g id="dial-needle"></g>
+          <g filter="url(#ink-a)" stroke="#333" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="80" y="205" width="140" height="13" rx="6.5" fill="#b9853f"/>
+            <path d="M118 188 L182 188 L188 206 L112 206 Z" fill="#d9a656"/>
+            <path d="M14 66 A136 128 0 0 0 286 66 Z" fill="#e8bd66"/>
+            <path d="M26 66 A124 114 0 0 0 274 66 Z" fill="#fff6df" stroke-width="2"/>
+            <g id="dial-segs" stroke-width="1"></g>
+            <rect x="8" y="60" width="284" height="11" rx="5.5" fill="#e8bd66"/>
+            <g id="dial-needle"></g>
+          </g>
+          <g id="dial-labels" font-size="11" font-weight="600" text-anchor="middle" fill="#8a7a5a"></g>
         </svg>
         <p class="dial__cap" id="dial-cap">진시 · 오전 7~9시</p>
       </div>
@@ -904,6 +908,7 @@
       </div>
       <p class="story__hint">화면을 눌러 넘기기 &gt;</p>
       <div class="stamp" aria-label="12월 오늘의 퀴즈 도장판">
+        <svg class="ink-frame" aria-hidden="true"><rect width="100%" height="100%" rx="20" filter="url(#ink-a)"/></svg>
         <p class="stamp__head"><b>12월</b> 오늘의 퀴즈 도장판</p>
         <div class="stamp__week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="stamp__days" id="stamp-days"></div>
@@ -1518,8 +1523,8 @@
       const x0 = x(i), x1 = x(i + 1);
       const seg = document.createElementNS(ns, 'path');
       seg.setAttribute('d', `M${x0} ${TOP} Q${x0 + (BX - x0) * .25} ${BY - 8} ${BX} ${BY} Q${x1 + (BX - x1) * .25} ${BY - 8} ${x1} ${TOP} Z`);
-      seg.setAttribute('fill', `rgba(255, 138, 0, ${(w * .85).toFixed(2)})`);
-      seg.setAttribute('stroke', '#e3cf9f'); seg.setAttribute('stroke-width', '1');
+      seg.setAttribute('fill', w > .7 ? '#ff9d2e' : w > .35 ? '#ffc46e' : w > .12 ? '#ffe3b3' : '#fff6df');   // 덩찌처럼 단색 면
+      seg.setAttribute('stroke-opacity', '.45');
       segs.appendChild(seg);
       const t = document.createElementNS(ns, 'text');
       t.setAttribute('x', (x0 + x1) / 2); t.setAttribute('y', TOP - 9); t.textContent = SIJIN[i];
@@ -1528,9 +1533,9 @@
     }
     const mx = (x(pk) + x(pk + 1)) / 2, line = document.createElementNS(ns, 'path');
     line.setAttribute('d', `M${BX} ${BY - 4} L${mx + (BX - mx) * .18} ${TOP + 22}`);
-    line.setAttribute('stroke', '#3d2f15'); line.setAttribute('stroke-width', '3'); line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('stroke', '#333'); line.setAttribute('stroke-width', '4'); line.setAttribute('stroke-linecap', 'round');
     const dot = document.createElementNS(ns, 'circle');
-    dot.setAttribute('cx', BX); dot.setAttribute('cy', BY - 4); dot.setAttribute('r', '5'); dot.setAttribute('fill', '#3d2f15');
+    dot.setAttribute('cx', BX); dot.setAttribute('cy', BY - 4); dot.setAttribute('r', '5.5'); dot.setAttribute('fill', '#333');
     needle.append(line, dot);
     $('dial-cap').textContent = `${SIJIN[pk]}시 · ${sijinTime(pk)}`;
   }
