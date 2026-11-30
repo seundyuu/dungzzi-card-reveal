@@ -451,6 +451,20 @@
   .time__shadow         { left: 126px; top: 460px; }
   .time__char { left: 48px; top: 254px; width: 280px; height: 280px; object-fit: cover; }
 
+  /* 03 앙부일구 그래프 (v2-stamp): 큰 덩찌 대신 해시계 카드 + 카드 위로 고개 내민 작은 덩찌 */
+  .time .time__char, .time .time__shadow, .time[data-time] [data-only].time__char, .time[data-time] [data-only].time__shadow { display: none !important; }
+  .dial { left: 24px; top: 268px; width: 327px; height: 254px; box-sizing: border-box; padding: 20px 0 0; border-radius: 20px; background: #fffdf6; border: 1px solid #efe6cf; box-shadow: 0 6px 18px rgba(80, 60, 20, .12); display: flex; flex-direction: column; align-items: center; }
+  .dial__svg { display: block; overflow: visible; width: 250px; height: 192px; }
+  .dial__cap { margin-top: 4px; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 12px; }
+  .time__mini { left: 258px; top: 196px; width: 104px; height: 104px; object-fit: cover; z-index: 2; }
+  .time .time__bubble { left: auto; right: 112px; top: 206px; width: auto; align-items: flex-end; }
+  .time .time__bubble-box { font-size: 14px; line-height: 20px; padding: 9px 16px; }
+  .time .time__bubble-tail { transform: rotate(-90deg); position: absolute; right: -14px; top: 12px; }
+  .time.is-entering .dial { animation: timePop .6s cubic-bezier(.34,1.56,.64,1) .3s both; }
+  .time.is-entering #dial-needle { animation: dialNeedle .9s cubic-bezier(.22,1,.36,1) .7s both; transform-origin: 150px 178px; }
+  .time.is-entering .time__mini { animation: timePop .6s cubic-bezier(.34,1.56,.64,1) .9s both; }
+  @keyframes dialNeedle { from { opacity: 0; transform: rotate(-70deg); } to { opacity: 1; transform: none; } }
+
   /* 스토리 진행 표시 (11칸 중 2칸) */
   .time__progress { left: 16px; top: 52px; width: 343px; display: flex; gap: 4px; }
   .time__progress i { flex: 1 0 0; height: 3px; border-radius: 3px; }
@@ -844,6 +858,25 @@
       <img class="time__char" data-only="morning" src="assets/level/2-hungry.png" alt="덩찌">
       <img class="time__char" data-only="afternoon" src="assets/level/2-hungry.png" alt="덩찌">
       <img class="time__char" data-only="night" src="assets/level/2-hungry.png" alt="덩찌">
+      <!-- 앙부일구(해시계) 그래프: 십이시진별 공부량 + 가장 많이 공부한 시진에 그림자 바늘 -->
+      <div class="dial" aria-label="시간대별 공부량 해시계 그래프">
+        <svg class="dial__svg" viewBox="0 0 300 230" width="300" height="230" aria-hidden="true">
+          <defs>
+            <linearGradient id="dial-bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b56c"/><stop offset="1" stop-color="#9c7432"/></linearGradient>
+            <linearGradient id="dial-inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e2bf"/></linearGradient>
+          </defs>
+          <rect x="112" y="196" width="76" height="12" rx="3" fill="#8a6a2e"/>
+          <rect x="84" y="206" width="132" height="12" rx="6" fill="#6f5424"/>
+          <path d="M14 66 A136 128 0 0 0 286 66 Z" fill="url(#dial-bronze)"/>
+          <path d="M24 66 A126 116 0 0 0 276 66 Z" fill="url(#dial-inner)"/>
+          <g id="dial-segs"></g>
+          <g id="dial-labels" font-size="11" font-weight="600" text-anchor="middle" fill="#9b8a66"></g>
+          <path d="M14 66 L286 66" stroke="#7a5a22" stroke-width="5" stroke-linecap="round"/>
+          <g id="dial-needle"></g>
+        </svg>
+        <p class="dial__cap" id="dial-cap">진시 · 오전 7~9시</p>
+      </div>
+      <img class="time__mini" id="time-mini" src="assets/level/2-main.gif" alt="">
 
       <div class="time__text">
         <p class="time__title">주로 <em id="time-word">아침</em>에<br>가장 많이 공부했다네</p>
@@ -1470,11 +1503,43 @@
     night:     { word: '저녁', sub: '낮에는 밭을 갈고 밤에는 글을 읽는다', bubble: '주경야독이라고 하지' },
   };
   let ACTIVE_TIME = COND.time;
+  // 앙부일구: 십이시진(자~해, 2시간씩)을 반구 안에 부채꼴로. 공부량은 진하기, 가장 많은 시진에 그림자 바늘
+  const SIJIN = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+  const PEAK = { morning: 4, afternoon: 7, night: 10 };   // 진시(07~09) · 미시(13~15) · 술시(19~21)
+  const sijinTime = i => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24, ap = h => (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12);
+    return `${ap(a)}~${(b % 12) || 12}시`; };
+  function drawDial(time) {
+    const pk = PEAK[time], ns = 'http://www.w3.org/2000/svg', L = 24, R = 276, TOP = 66, BX = 150, BY = 182;
+    const segs = $('dial-segs'), labels = $('dial-labels'), needle = $('dial-needle');
+    segs.innerHTML = labels.innerHTML = needle.innerHTML = '';
+    const x = k => L + (R - L) * k / 12;
+    for (let i = 0; i < 12; i++) {
+      const w = i < 3 ? .04 : Math.max(.08, Math.exp(-((i - pk) ** 2) / 3.2));   // 자·축·인(한밤)은 거의 0 (프로토타입 데이터)
+      const x0 = x(i), x1 = x(i + 1);
+      const seg = document.createElementNS(ns, 'path');
+      seg.setAttribute('d', `M${x0} ${TOP} Q${x0 + (BX - x0) * .25} ${BY - 8} ${BX} ${BY} Q${x1 + (BX - x1) * .25} ${BY - 8} ${x1} ${TOP} Z`);
+      seg.setAttribute('fill', `rgba(255, 138, 0, ${(w * .85).toFixed(2)})`);
+      seg.setAttribute('stroke', '#e3cf9f'); seg.setAttribute('stroke-width', '1');
+      segs.appendChild(seg);
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', (x0 + x1) / 2); t.setAttribute('y', TOP - 9); t.textContent = SIJIN[i];
+      if (i === pk) { t.setAttribute('fill', '#ff8a00'); t.setAttribute('font-size', '14'); t.setAttribute('font-weight', '800'); }
+      labels.appendChild(t);
+    }
+    const mx = (x(pk) + x(pk + 1)) / 2, line = document.createElementNS(ns, 'path');
+    line.setAttribute('d', `M${BX} ${BY - 4} L${mx + (BX - mx) * .18} ${TOP + 22}`);
+    line.setAttribute('stroke', '#3d2f15'); line.setAttribute('stroke-width', '3'); line.setAttribute('stroke-linecap', 'round');
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', BX); dot.setAttribute('cy', BY - 4); dot.setAttribute('r', '5'); dot.setAttribute('fill', '#3d2f15');
+    needle.append(line, dot);
+    $('dial-cap').textContent = `${SIJIN[pk]}시 · ${sijinTime(pk)}`;
+  }
   const time = $('time');
   function showTime() {
     const t = TIMES[ACTIVE_TIME];
     time.dataset.time = ACTIVE_TIME;
     $('time-word').textContent = t.word;
+    drawDial(ACTIVE_TIME);
     $('time-sub').textContent = t.sub;
     // 아침 말풍선은 03 포즈에 맞춤 (배고픈 「피곤하구려..」 · 배부른 「든든하게 먹고 시작하오」 · 신분상승 「오늘은 기운이 넘치오」)
     $('time-bubble').textContent = ACTIVE_TIME === 'morning' ? (MORNING_BUBBLE[POSES && POSES.p03] || t.bubble) : t.bubble;
@@ -1701,6 +1766,7 @@
     POSES = P;
     $('popup').querySelector('.popup__home-char').src = lvArt(lv, 'main');
     document.querySelectorAll('.time__char').forEach(img => { img.src = lvArt(lv, P.p03); img.alt = `${me} 덩찌`; });
+    $('time-mini').src = lvArt(lv, P.p03);
     // 04 도장판
     const days = $('stamp-days'), n = Math.min(31, COND.quiz), on = new Set();
     for (let i = 0; i < n; i++) on.add(1 + Math.floor(i * 31 / Math.max(n, 1)));
