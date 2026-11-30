@@ -534,6 +534,30 @@
   .story__art span { position: absolute; display: block; }
   .story__art img { display: block; width: 100%; height: 100%; max-width: none; }
   .story__art--fade { left: -12px; top: 330.58px; width: 400px; height: 157.422px; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 45%, #fff 100%); }
+  /* 04 퀴즈 도장판 (예시) */
+  .stamp { left: 28px; top: 150px; width: 319px; padding: 16px 14px 14px; border-radius: 20px; background: #fffdf6; box-shadow: 0 6px 18px rgba(80, 60, 20, .12); border: 1px solid #efe6cf; }
+  .stamp__head { text-align: center; font-size: 15px; font-weight: 600; color: #6b5b3e; margin-bottom: 10px; letter-spacing: -.2px; }
+  .stamp__head b { color: #c0392b; }
+  .stamp__week, .stamp__days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; text-align: center; }
+  .stamp__week span { font-size: 11px; color: #a89b80; padding-bottom: 4px; }
+  .stamp__days span { position: relative; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #b9ad94; }
+  .stamp__days span.is-on { color: transparent; }
+  .stamp__days span.is-on::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: .92;
+    background: url("assets/mypage/seal.svg") center / contain no-repeat; transform: rotate(var(--r, -8deg)); }
+  .story.is-entering .stamp__days span.is-on::after { animation: stampIn .35s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(.4s + var(--i) * 45ms); }
+  @keyframes stampIn { from { opacity: 0; transform: rotate(var(--r)) scale(1.8); } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
+  .story[data-story="quiz"] .story__art--hanok { opacity: .25 !important; }
+
+  /* 06 랭킹: 내 덩찌 + 다음 신분 실루엣 하나 (예시) */
+  .story__next { display: none; left: 182px; top: 300px; width: 200px; height: 200px; }
+  .story__next > * { position: absolute; }
+  .story__next-shadow { inset: 0; width: 100%; height: 100%; opacity: .5; }
+  .story__next-q { left: 50%; top: 40%; margin: -19px 0 0 -11px; }
+  .story__next-tag { left: 50%; top: 186px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
+  .story.has-next .story__next { display: block; }
+  .story.has-next .story__char { left: -8px; }
+  .story.has-next .story__bubble { left: -55px; }
+  .story.is-entering .story__next { animation: storyFade .6s ease-out .9s both; }
   .story__char { left: 47px; top: 258px; width: 280px; height: 280px; object-fit: cover; }
 
   /* 말풍선 (가운데 정렬, 꼬리 아래) */
@@ -846,10 +870,10 @@
         <p class="story__sub">조금 더 성실하게 정진하시게</p>
       </div>
       <p class="story__hint">화면을 눌러 넘기기 &gt;</p>
-      <img class="story__char" src="assets/level/2-main.gif" alt="덩찌">
-      <div class="story__bubble" aria-hidden="true">
-        <div class="story__bubble-box">공부 힘들지?</div>
-        <div class="story__bubble-tail"><img src="assets/popup/bubble-tail.svg" alt=""></div>
+      <div class="stamp" aria-label="12월 오늘의 퀴즈 도장판">
+        <p class="stamp__head"><b>12월</b> 오늘의 퀴즈 도장판</p>
+        <div class="stamp__week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="stamp__days" id="stamp-days"></div>
       </div>
       <div class="story__home"></div>
     </section>
@@ -889,6 +913,11 @@
         <p class="story__sub">장원 급제가 코앞이구먼</p>
       </div>
       <p class="story__hint">나만의 덩찌 보러가기 &gt;</p>
+      <div class="story__next" aria-label="다음 신분 (아직 비공개)">
+        <img class="story__next-shadow" src="assets/level/3-shadow.png" alt="">
+        <img class="story__next-q" src="assets/popup/question.svg" width="22.716" height="37.8394" alt="">
+        <span class="story__next-tag" id="next-tag">다음 신분까지 밥 7그릇</span>
+      </div>
       <img class="story__char" src="assets/level/2-up.gif" alt="덩찌">
       <div class="story__bubble" aria-hidden="true">
         <div class="story__bubble-box">장원급제가 코앞!</div>
@@ -1080,7 +1109,7 @@
     </div>
     <div class="cond__field">
       <p class="cond__label">내 신분 (레벨)</p>
-      <div class="cond__row"><select name="level" aria-label="신분"></select></div>
+      <div class="cond__row"><select name="level" aria-label="신분"></select> · 다음 신분까지 <input type="number" name="next" min="0" max="999" inputmode="numeric" aria-label="남은 그릇"> 그릇</div>
       <p class="cond__hint">앞 장 덩찌는 모두 내 신분 덩찌 (상위 신분은 안 보임)</p>
     </div>
     <div class="cond__field">
@@ -1183,6 +1212,7 @@
     rankNo: Math.max(1, num('rankNo', 24)),
     theme: THEMES[qs.get('theme')] ? qs.get('theme') : 'auto',
     level: Math.min(9, Math.max(1, num('level', 2))),
+    next: num('next', 7),   // 다음 신분까지 남은 밥그릇 (마이페이지 「신분상승까지 N그릇」과 같은 값)
   };
   if (qs.get('line') === '2') Object.assign(COND, { time: 'night', bowl: 12, quiz: 20 });   // 예전 링크 호환: 한 줄 소개 2줄 예시(No.11)
   const pickDungzzi = c => DUNGZZI.find(d => d.time === c.time && d.sura === (c.bowl >= BOWL_MIN) && d.diligent === (c.quiz >= QUIZ_MIN));
@@ -1649,15 +1679,15 @@
   // 한 흐름(03 시간대 · 04 퀴즈 · 05 밥그릇 · 06 랭킹)에서 겹쳐 보이는 덩찌가 가장 적은 조합을 고름 (지금 리소스 안에서 최선)
   function planPoses(lv, sura, ranked, time) {
     const has = p => p !== 'up' || lv > 1;   // 노비는 신분상승 GIF 없음
-    const C03 = ['hungry', 'full', 'up', 'bob', 'main'].filter(has), C05 = sura ? ['bob', 'full'] : ['hungry'];
-    const C06 = ranked ? (lv > 1 ? ['up', 'full', 'hungry', 'bob', 'main'] : ['full', 'hungry']) : [null];   // 노비 06은 04(기본)와 달라 보이게
+    const C03 = ['hungry', 'main', 'full', 'up', 'bob'].filter(has), C05 = sura ? ['bob', 'full'] : ['hungry'];
+    const C06 = ranked ? (lv > 1 ? ['up', 'full', 'hungry', 'bob', 'main'] : ['main', 'full', 'hungry']) : [null];   // 노비 06은 04(기본)와 달라 보이게
     let best = null;
     for (const a of C03) for (const c of C05) for (const d of C06) {
-      const list = [a, 'main', c, d].filter(Boolean), looks = list.map(x => LOOK(lv, x));
+      const list = [a, c, d].filter(Boolean), looks = list.map(x => LOOK(lv, x));
       const dup = looks.length - new Set(looks).size;
       let cost = dup * 100 + (list.length - new Set(list).size) * 30;
       for (let i = 1; i < looks.length; i++) if (looks[i] === looks[i - 1]) cost += 10;   // 바로 이웃한 장끼리 겹치면 더 눈에 띔
-      if (d && d !== 'up') cost += 4;                          // 06은 신분상승이 가장 자연스러움
+      if (d && d !== 'up' && !(lv === 1 && d === 'main')) cost += 4;                          // 06은 신분상승이 가장 자연스러움
       if (a === 'up') cost += 3;
       if (time === 'morning' && a !== 'hungry') cost += 1;     // 아침 = 피곤(배고픈) 선호
       if (sura && c === 'bob') cost += 1;
@@ -1671,14 +1701,35 @@
     POSES = P;
     $('popup').querySelector('.popup__home-char').src = lvArt(lv, 'main');
     document.querySelectorAll('.time__char').forEach(img => { img.src = lvArt(lv, P.p03); img.alt = `${me} 덩찌`; });
-    const q = $('story-quiz').querySelector('.story__char');
-    q.src = lvArt(lv, P.p04); q.alt = `공부하는 ${me} 덩찌`;
+    // 04 도장판
+    const days = $('stamp-days'), n = Math.min(31, COND.quiz), on = new Set();
+    for (let i = 0; i < n; i++) on.add(1 + Math.floor(i * 31 / Math.max(n, 1)));
+    days.innerHTML = '<span></span><span></span>' + Array.from({ length: 31 }, (_, i) => {   // 2026.12.1 = 화요일
+      const d = i + 1, k = [...on].indexOf(d);
+      return `<span class="${on.has(d) ? 'is-on' : ''}" style="--r:${(d * 37 % 24) - 12}deg;--i:${k}">${d}</span>`;
+    }).join('');
     const ch = $('story-bowl').querySelector('.story__char');
     ch.src = lvArt(lv, P.p05); ch.alt = sura ? '밥을 먹는 덩찌' : '배고픈 덩찌';
     const rc = $('story-rank').querySelector('.story__char');
-    rc.src = lvArt(lv, P.p06 || (lv > 1 ? 'up' : 'full')); rc.alt = `신난 ${me} 덩찌`;
+    rc.src = lvArt(lv, P.p06 || (lv > 1 ? 'up' : 'main')); rc.alt = `신난 ${me} 덩찌`;
+    const r = $('story-rank'), nx = r.querySelector('.story__next');
+    r.classList.toggle('has-next', lv < 9);
+    if (lv < 9) nx.querySelector('.story__next-shadow').src = `assets/level/${lv + 1}-shadow.png`;
+    $('next-tag').textContent = `다음 신분까지 밥 ${COND.next}그릇`;
+    applyMypageLevel(lv);
+    r.querySelector('.story__bubble-box').textContent = lv < 9 ? '다음 신분이 코앞!' : '장원급제가 코앞!';
   }
   let POSES = null;
+  // 마이페이지 프로필도 같은 신분 · 같은 남은 그릇 (리포트 덩찌 = 내 아바타)
+  function applyMypageLevel(lv) {
+    const m = $('mypage'); if (!m) return;
+    m.querySelector('.mypage__avatar-img').src = lvArt(lv, 'main');
+    m.querySelector('.mypage__rank-name').textContent = LEVELS[lv - 1];
+    const goal = lv * 7, left = Math.min(COND.next, goal), top = lv === 9;   // 프로토타입 가정: 신분마다 필요한 그릇 = 신분 × 7
+    m.querySelector('.mypage__rank-next').firstChild.textContent = top ? '최고 신분 달성 ' : `신분상승까지 ${left}그릇 `;
+    m.querySelector('.mypage__rank-count').textContent = top ? '완료' : `${goal - left} / ${goal}`;
+    m.querySelector('.mypage__rank-fill').style.width = top ? '100%' : `max(6px, ${(goal - left) / goal * 100}%)`;
+  }
 
   // ---------- 조건 적용: 03 시간대 · 04 퀴즈 일수 · 05 밥그릇 2상태 · 06 건너뛰기 · 08 덩찌 ----------
   function applyCond() {
@@ -1704,7 +1755,7 @@
   function readForm() {
     const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+v || 0)));
     return { time: F.time.value || 'morning', bowl: n(F.bowl.value, 0, 999), quiz: n(F.quiz.value, 0, 31),
-             ranked: F.ranked.checked, era: F.era.value, rankNo: n(F.rankNo.value, 1, 999), theme: F.theme.value || 'auto', level: n(F.level.value, 1, 9) };
+             ranked: F.ranked.checked, era: F.era.value, rankNo: n(F.rankNo.value, 1, 999), theme: F.theme.value || 'auto', level: n(F.level.value, 1, 9), next: n(F.next.value, 0, 999) };
   }
   function previewCond() {
     const c = readForm(), d = pickDungzzi(c);
@@ -1716,13 +1767,13 @@
   }
   function fillForm() {
     F.time.value = COND.time; F.bowl.value = COND.bowl; F.quiz.value = COND.quiz;
-    F.ranked.checked = COND.ranked; F.era.value = COND.era; F.rankNo.value = COND.rankNo; F.theme.value = COND.theme; F.level.value = COND.level;
+    F.ranked.checked = COND.ranked; F.era.value = COND.era; F.rankNo.value = COND.rankNo; F.theme.value = COND.theme; F.level.value = COND.level; F.next.value = COND.next;
     previewCond();
   }
   function syncUrl() {
     try {
       const u = new URL(location.href), q = u.searchParams;
-      Object.entries({ time: COND.time, bowl: COND.bowl, quiz: COND.quiz, ranked: COND.ranked ? 1 : 0, era: COND.era, rankNo: COND.rankNo, theme: COND.theme, level: COND.level })
+      Object.entries({ time: COND.time, bowl: COND.bowl, quiz: COND.quiz, ranked: COND.ranked ? 1 : 0, era: COND.era, rankNo: COND.rankNo, theme: COND.theme, level: COND.level, next: COND.next })
         .forEach(([k, v]) => q.set(k, v));
       q.delete('line');
       history.replaceState(null, '', u);
