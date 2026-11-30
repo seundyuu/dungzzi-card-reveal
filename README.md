@@ -5,7 +5,7 @@
 > 바로 보기: https://seundyuu.github.io/dungzzi-card-reveal/v2/ · 이전 버전(main): https://seundyuu.github.io/dungzzi-card-reveal/
 
 **조건 바꾸기**: 화면 아래 「조건 바꾸기」에서 시간대 · 밥그릇 수 · 퀴즈 참여 일수 · 도전 장원급제 참여 여부를 고르면 정책대로 화면이 바뀝니다 (03 시간대 3종, 05 밥그릇 2상태, 06 건너뛰기, 08 덩찌 12종). 고른 조건은 주소에 남아 링크로 공유할 수 있습니다.
-주소 조건: `time=morning|afternoon|night` · `bowl=그릇 수` · `quiz=일수` · `ranked=1|0` · `era=선사시대…` · `rankNo=순위` (기본: 아침 · 50그릇 · 20일 · 참여 · 선사시대 24위 → No.01)
+주소 조건: `time=morning|afternoon|night` · `bowl=그릇 수` · `quiz=일수` · `ranked=1|0` · `era=선사시대…` · `rankNo=순위` · `theme=yellow|coral|blue` (결과 색상) (기본: 아침 · 50그릇 · 20일 · 참여 · 선사시대 24위 · 노랑 → No.01)
 
 **바로 보기**
 
