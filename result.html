@@ -564,7 +564,7 @@
     background: url("assets/stamp/stamp-bold.png") center / contain no-repeat;   /* 캘린더 상점 Calendar Date_Full 스탬프 (Figma 913:8853) */ transform: rotate(var(--r, -8deg)); }
   .story.is-entering .stamp__days span.is-on::after { animation: stampIn .9s cubic-bezier(.22,1,.36,1) .5s both; }   /* 한 번에, 부드럽게 내려앉음 */
   @keyframes stampIn { from { opacity: 0; transform: rotate(var(--r)) scale(1.25); } 60% { opacity: 1; } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
-  .story[data-story="quiz"] .story__art--hanok { opacity: .25 !important; }
+  .story[data-story="quiz"] .story__art--hanok { display: none; }   /* 도장판만 깔끔하게 */
 
   /* 06 랭킹: 내 덩찌 + 다음 신분 실루엣 하나 (예시) */
   .story__next { display: none; left: 182px; top: 300px; width: 200px; height: 200px; }
@@ -908,7 +908,6 @@
       </div>
       <p class="story__hint">화면을 눌러 넘기기 &gt;</p>
       <div class="stamp" aria-label="12월 오늘의 퀴즈 도장판">
-        <svg class="ink-frame" aria-hidden="true"><rect width="100%" height="100%" rx="20" filter="url(#ink-a)"/></svg>
         <p class="stamp__head"><b>12월</b> 오늘의 퀴즈 도장판</p>
         <div class="stamp__week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="stamp__days" id="stamp-days"></div>
