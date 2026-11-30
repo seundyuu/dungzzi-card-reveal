@@ -453,13 +453,13 @@
 
   /* 03 앙부일구 그래프 (v2-stamp): 큰 덩찌 대신 해시계 카드 + 카드 위로 고개 내민 작은 덩찌 */
   .time .time__char, .time .time__shadow, .time[data-time] [data-only].time__char, .time[data-time] [data-only].time__shadow { display: none !important; }
-  .dial { left: 24px; top: 268px; width: 327px; height: 254px; box-sizing: border-box; padding: 20px 0 0; border-radius: 20px; background: #fffdf6; display: flex; flex-direction: column; align-items: center; }
+  .dial { left: 24px; top: 268px; width: 327px; height: 254px; box-sizing: border-box; padding: 20px 0 0; display: flex;   /* 카드 배경 없이 해시계만 */ flex-direction: column; align-items: center; }
   .dial__svg { display: block; overflow: visible; width: 250px; height: 192px; }
   .dial__cap { margin-top: 4px; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 12px; }
-  .time__mini { left: 258px; top: 196px; width: 104px; height: 104px; object-fit: cover; z-index: 2; }
-  .time .time__bubble { left: auto; right: 112px; top: 206px; width: auto; align-items: flex-end; }
+  .time__mini { left: 0; top: 250px; width: 96px; height: 96px; object-fit: cover; z-index: 2; }
+  .time .time__bubble { left: 100px; top: 262px; width: auto; align-items: flex-start; z-index: 3; }
   .time .time__bubble-box { font-size: 14px; line-height: 20px; padding: 9px 16px; }
-  .time .time__bubble-tail { transform: rotate(-90deg); position: absolute; right: -14px; top: 12px; }
+  .time .time__bubble-tail { transform: rotate(90deg); position: absolute; left: -15px; top: 12px; }
   .time.is-entering .dial { animation: timePop .6s cubic-bezier(.34,1.56,.64,1) .3s both; }
   .time.is-entering #dial-needle { animation: dialNeedle .9s cubic-bezier(.22,1,.36,1) .7s both; transform-origin: 150px 178px; }
   .time.is-entering .time__mini { animation: timePop .6s cubic-bezier(.34,1.56,.64,1) .9s both; }
@@ -865,7 +865,7 @@
       <svg class="ink-defs" width="0" height="0" aria-hidden="true"><filter id="ink-a" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
       <!-- 앙부일구(해시계) 그래프: 십이시진별 공부량 + 가장 많이 공부한 시진에 그림자 바늘 -->
       <div class="dial" aria-label="시간대별 공부량 해시계 그래프">
-        <svg class="ink-frame" aria-hidden="true"><rect width="100%" height="100%" rx="20" filter="url(#ink-a)"/></svg>
+        
         <svg class="dial__svg" viewBox="0 0 300 230" width="300" height="230" aria-hidden="true">
           <g filter="url(#ink-a)" stroke="#333" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
             <rect x="80" y="205" width="140" height="13" rx="6.5" fill="#b9853f"/>
@@ -876,7 +876,7 @@
             <rect x="8" y="60" width="284" height="11" rx="5.5" fill="#e8bd66"/>
             <g id="dial-needle"></g>
           </g>
-          <g id="dial-labels" font-size="11" font-weight="600" text-anchor="middle" fill="#8a7a5a"></g>
+          <g id="dial-labels" font-size="12" font-weight="700" text-anchor="middle" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"></g>
         </svg>
         <p class="dial__cap" id="dial-cap">진시 · 오전 7~9시</p>
       </div>
