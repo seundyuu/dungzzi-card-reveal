@@ -452,7 +452,7 @@
   .time__char { left: 48px; top: 254px; width: 280px; height: 280px; object-fit: cover; }
 
   /* v2-silhouette: 장면마다 정해진 덩찌, 내 신분보다 높으면 회색 실루엣 + ? */
-  .char-locked { filter: brightness(0) opacity(.2); }
+  .char-locked { filter: brightness(0) invert(.8); }   /* 불투명 회색 (#ccc) */
   .lock { display: none; left: 48px; top: 254px; width: 280px; height: 280px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
   .story .lock { left: 47px; top: 258px; }
   .time[data-time="morning"] .lock { top: 258px; }
