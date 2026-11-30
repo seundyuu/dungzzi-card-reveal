@@ -558,8 +558,8 @@
   .stamp__days span.is-on { color: transparent; }
   .stamp__days span.is-on::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: .92;
     background: url("assets/mypage/seal.svg") center / contain no-repeat; transform: rotate(var(--r, -8deg)); }
-  .story.is-entering .stamp__days span.is-on::after { animation: stampIn .35s cubic-bezier(.34,1.56,.64,1) both; animation-delay: .4s;   /* 한 번에 쾅 */ }
-  @keyframes stampIn { from { opacity: 0; transform: rotate(var(--r)) scale(1.8); } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
+  .story.is-entering .stamp__days span.is-on::after { animation: stampIn .9s cubic-bezier(.22,1,.36,1) .5s both; }   /* 한 번에, 부드럽게 내려앉음 */
+  @keyframes stampIn { from { opacity: 0; transform: rotate(var(--r)) scale(1.25); } 60% { opacity: 1; } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
   .story[data-story="quiz"] .story__art--hanok { opacity: .25 !important; }
 
   /* 06 랭킹: 내 덩찌 + 다음 신분 실루엣 하나 (예시) */
