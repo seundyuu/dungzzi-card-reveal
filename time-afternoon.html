@@ -235,7 +235,7 @@
   .rarity__num { color: var(--primary); font-variant-numeric: tabular-nums; } /* CTA 버튼과 동일한 #FF8A00 */
   .result-char .burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
   .result-char .burst i {
-    position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; opacity: 0;
+    position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 1px; opacity: 0;   /* 사각형 꽃가루 */
   }
 
   /* 한 줄 소개 타일 (Figma 282:5847) */
@@ -1243,12 +1243,13 @@
       const ang = (i / 18) * Math.PI * 2 + Math.random() * .3;
       const dist = 95 + Math.random() * 45;
       const size = 5 + Math.random() * 6;
+      const r0 = Math.random() * 90, spin = (Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120);   // 기울어진 사각형이 날아가며 돎
       dot.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px;background:${colors[i % colors.length]}`;
       container.appendChild(dot);
       animate(dot, [
-        { opacity: 1, transform: 'translate(0,0) scale(1)' },
-        { opacity: 1, transform: `translate(${Math.cos(ang) * dist * .8}px,${Math.sin(ang) * dist * .8}px) scale(1)`, offset: .6 },
-        { opacity: 0, transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist + 14}px) scale(.3)` },
+        { opacity: 1, transform: `translate(0,0) rotate(${r0}deg) scale(1)` },
+        { opacity: 1, transform: `translate(${Math.cos(ang) * dist * .8}px,${Math.sin(ang) * dist * .8}px) rotate(${r0 + spin * .6}deg) scale(1)`, offset: .6 },
+        { opacity: 0, transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist + 14}px) rotate(${r0 + spin}deg) scale(.3)` },
       ], { duration: 900 + Math.random() * 300, easing: OUT, delay: 40 });
     }
   }
