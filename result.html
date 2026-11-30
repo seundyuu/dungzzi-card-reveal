@@ -451,6 +451,15 @@
   .time__shadow         { left: 126px; top: 460px; }
   .time__char { left: 48px; top: 254px; width: 280px; height: 280px; object-fit: cover; }
 
+  /* v2-silhouette: 장면마다 정해진 덩찌, 내 신분보다 높으면 회색 실루엣 + ? */
+  .char-locked { filter: brightness(0) opacity(.2); }
+  .lock { display: none; left: 48px; top: 254px; width: 280px; height: 280px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
+  .story .lock { left: 47px; top: 258px; }
+  .time[data-time="morning"] .lock { top: 258px; }
+  .lock img { width: 30px; height: auto; margin-top: 30px; }
+  .lock span { font-size: 12px; line-height: 17px; font-weight: 600; color: #666; background: rgba(255,255,255,.85); border-radius: 100px; padding: 4px 10px; white-space: nowrap; }
+  .is-locked-scene .lock { display: flex; }
+
   /* 스토리 진행 표시 (11칸 중 2칸) */
   .time__progress { left: 16px; top: 52px; width: 343px; display: flex; gap: 4px; }
   .time__progress i { flex: 1 0 0; height: 3px; border-radius: 3px; }
@@ -820,6 +829,7 @@
       <img class="time__char" data-only="morning" src="assets/level/2-hungry.png" alt="덩찌">
       <img class="time__char" data-only="afternoon" src="assets/level/2-hungry.png" alt="덩찌">
       <img class="time__char" data-only="night" src="assets/level/2-hungry.png" alt="덩찌">
+      <div class="lock" aria-hidden="true"><img src="assets/popup/question.svg" width="22.716" height="37.8394" alt=""><span>신분이 오르면 볼 수 있소</span></div>
 
       <div class="time__text">
         <p class="time__title">주로 <em id="time-word">아침</em>에<br>가장 많이 공부했다네</p>
@@ -847,6 +857,7 @@
       </div>
       <p class="story__hint">화면을 눌러 넘기기 &gt;</p>
       <img class="story__char" src="assets/level/2-main.gif" alt="덩찌">
+      <div class="lock" aria-hidden="true"><img src="assets/popup/question.svg" width="22.716" height="37.8394" alt=""><span>신분이 오르면 볼 수 있소</span></div>
       <div class="story__bubble" aria-hidden="true">
         <div class="story__bubble-box">공부 힘들지?</div>
         <div class="story__bubble-tail"><img src="assets/popup/bubble-tail.svg" alt=""></div>
@@ -868,6 +879,7 @@
       </div>
       <p class="story__hint">화면을 눌러 넘기기 &gt;</p>
       <img class="story__char" src="assets/level/2-bob.gif" alt="덩찌">
+      <div class="lock" aria-hidden="true"><img src="assets/popup/question.svg" width="22.716" height="37.8394" alt=""><span>신분이 오르면 볼 수 있소</span></div>
       <div class="story__art story__art--gulbi" style="left:265px;top:69px;width:92px;height:306px;opacity:.6" aria-hidden="true"><span style="inset:3.17% 9.58% 1.22% 8.68%"><span style="inset:-0.14% 0 -0.14% 0"><img src="assets/story/bg/bowl/8d56d.svg" alt=""></span></span></div>
       <div class="story__bubble" aria-hidden="true">
         <div class="story__bubble-box">맛이 좋구먼</div>
@@ -890,6 +902,7 @@
       </div>
       <p class="story__hint">나만의 덩찌 보러가기 &gt;</p>
       <img class="story__char" src="assets/level/2-up.gif" alt="덩찌">
+      <div class="lock" aria-hidden="true"><img src="assets/popup/question.svg" width="22.716" height="37.8394" alt=""><span>신분이 오르면 볼 수 있소</span></div>
       <div class="story__bubble" aria-hidden="true">
         <div class="story__bubble-box">장원급제가 코앞!</div>
         <div class="story__bubble-tail"><img src="assets/popup/bubble-tail.svg" alt=""></div>
@@ -1081,7 +1094,7 @@
     <div class="cond__field">
       <p class="cond__label">내 신분 (레벨)</p>
       <div class="cond__row"><select name="level" aria-label="신분"></select></div>
-      <p class="cond__hint">앞 장 덩찌는 모두 내 신분 덩찌 (상위 신분은 안 보임)</p>
+      <p class="cond__hint">장면마다 정해진 덩찌 · 내 신분보다 높으면 회색 실루엣</p>
     </div>
     <div class="cond__field">
       <p class="cond__label">결과 색상 <small id="cond-theme-auto"></small></p>
@@ -1642,41 +1655,34 @@
   const LEVELS = ['노비', '상민', '중인', '양반', '유생', '사또', '영의정', '세자', '왕'];
   const lvArt = (lv, k) => `assets/level/${lv}-${k}.${['main', 'full', 'bob', 'up'].includes(k) ? 'gif' : 'png'}`;
   // 한 유저 흐름에서 포즈가 겹치지 않게: 03 배부른 · 04 기본 · 05 밥먹는/배고픈 · 06 신분상승(노비는 기본 정지)
-  // 신분별로 '기본(서 있는 자세)'과 확실히 달라 보이는 포즈 (캐릭터 표 152:277 기준). 나머지(밥먹는·신분상승·배부른 일부)는 기본과 거의 같아 보임
-  const DISTINCT = { 1: ['full', 'hungry'], 2: ['up', 'hungry'], 3: ['hungry'], 4: ['up', 'hungry'], 5: ['hungry'],
-                     6: ['up', 'hungry'], 7: ['hungry'], 8: ['full', 'hungry'], 9: ['full', 'hungry'] };
-  const LOOK = (lv, p) => DISTINCT[lv].includes(p) ? p : 'stand';
-  // 한 흐름(03 시간대 · 04 퀴즈 · 05 밥그릇 · 06 랭킹)에서 겹쳐 보이는 덩찌가 가장 적은 조합을 고름 (지금 리소스 안에서 최선)
-  function planPoses(lv, sura, ranked, time) {
-    const has = p => p !== 'up' || lv > 1;   // 노비는 신분상승 GIF 없음
-    const C03 = ['hungry', 'full', 'up', 'bob', 'main'].filter(has), C05 = sura ? ['bob', 'full'] : ['hungry'];
-    const C06 = ranked ? (lv > 1 ? ['up', 'full', 'hungry', 'bob', 'main'] : ['full', 'hungry']) : [null];   // 노비 06은 04(기본)와 달라 보이게
-    let best = null;
-    for (const a of C03) for (const c of C05) for (const d of C06) {
-      const list = [a, 'main', c, d].filter(Boolean), looks = list.map(x => LOOK(lv, x));
-      const dup = looks.length - new Set(looks).size;
-      let cost = dup * 100 + (list.length - new Set(list).size) * 30;
-      for (let i = 1; i < looks.length; i++) if (looks[i] === looks[i - 1]) cost += 10;   // 바로 이웃한 장끼리 겹치면 더 눈에 띔
-      if (d && d !== 'up') cost += 4;                          // 06은 신분상승이 가장 자연스러움
-      if (a === 'up') cost += 3;
-      if (time === 'morning' && a !== 'hungry') cost += 1;     // 아침 = 피곤(배고픈) 선호
-      if (sura && c === 'bob') cost += 1;
-      if (!best || cost < best.cost) best = { cost, dup, p03: a, p04: 'main', p05: c, p06: d };
-    }
-    return best;
-  }
   const MORNING_BUBBLE = { hungry: '피곤하구려..', full: '든든하게 먹고 시작하오', up: '오늘은 기운이 넘치오' };
+  // 장면마다 가장 어울리는 덩찌를 고정 (원래 시안 기준). 그 신분이 내 신분보다 높으면 회색 실루엣 + ?
+  const SCENE = {
+    morning: [3, 'hungry'],    // 중인 · 책 떨어뜨리고 조는
+    afternoon: [5, 'main'],    // 유생 · 책 읽는
+    night: [6, 'main'],        // 사또
+    quiz: [3, 'main'],         // 중인 · 책 든
+    sura: [9, 'full'],         // 왕 · 배부른 (임금님 수라상)
+    plain: [7, 'hungry'],      // 영의정 · 배고픈
+    rank: [7, 'bob'],          // 영의정 · 엄지
+  };
+  function setScene(img, sec, [lv, k], locked) {
+    img.src = lvArt(lv, k);
+    img.classList.toggle('char-locked', locked);
+    img.alt = locked ? '아직 볼 수 없는 덩찌' : `${LEVELS[lv - 1]} 덩찌`;
+    if (sec) sec.classList.toggle('is-locked-scene', locked);
+  }
+  const sceneKeys = c => [c.time, 'quiz', c.bowl >= BOWL_MIN ? 'sura' : 'plain', ...(c.ranked ? ['rank'] : [])];
   function applyLevel(lv) {
-    const me = LEVELS[lv - 1], sura = COND.bowl >= BOWL_MIN, P = planPoses(lv, sura, COND.ranked, COND.time);
-    POSES = P;
+    POSES = { p03: SCENE[COND.time][1] };
     $('popup').querySelector('.popup__home-char').src = lvArt(lv, 'main');
-    document.querySelectorAll('.time__char').forEach(img => { img.src = lvArt(lv, P.p03); img.alt = `${me} 덩찌`; });
-    const q = $('story-quiz').querySelector('.story__char');
-    q.src = lvArt(lv, P.p04); q.alt = `공부하는 ${me} 덩찌`;
-    const ch = $('story-bowl').querySelector('.story__char');
-    ch.src = lvArt(lv, P.p05); ch.alt = sura ? '밥을 먹는 덩찌' : '배고픈 덩찌';
-    const rc = $('story-rank').querySelector('.story__char');
-    rc.src = lvArt(lv, P.p06 || (lv > 1 ? 'up' : 'full')); rc.alt = `신난 ${me} 덩찌`;
+    document.querySelectorAll('.time__char').forEach(img => { const t = img.dataset.only; setScene(img, null, SCENE[t], SCENE[t][0] > lv); });
+    $('time').classList.toggle('is-locked-scene', SCENE[COND.time][0] > lv);
+    const sura = COND.bowl >= BOWL_MIN;
+    setScene($('story-quiz').querySelector('.story__char'), $('story-quiz'), SCENE.quiz, SCENE.quiz[0] > lv);
+    const bk = sura ? 'sura' : 'plain';
+    setScene($('story-bowl').querySelector('.story__char'), $('story-bowl'), SCENE[bk], SCENE[bk][0] > lv);
+    setScene($('story-rank').querySelector('.story__char'), $('story-rank'), SCENE.rank, SCENE.rank[0] > lv);
   }
   let POSES = null;
 
@@ -1712,7 +1718,7 @@
     $('cond-quiz-type').textContent = c.quiz >= QUIZ_MIN ? '부지런형' : '느긋형';
     $('cond-theme-auto').textContent = `자동 = ${THEME_LABEL[pickDungzzi(c).theme]} (덩찌별)`;
     F.era.disabled = F.rankNo.disabled = !c.ranked;
-    $('cond-result').innerHTML = `결과: <b>No.${pad2(d.no)}</b> ${d.name.replace('<br>', ' ')} · ${THEME_LABEL[themeOf(c)]} · 신분 ${LEVELS[c.level - 1]}` + (planPoses(c.level, c.bowl >= BOWL_MIN, c.ranked, c.time).dup ? `<br>덩찌 포즈 겹침 ${planPoses(c.level, c.bowl >= BOWL_MIN, c.ranked, c.time).dup}곳 (리소스 부족)` : '') + (c.ranked ? '' : '<br>06 도전 장원급제 화면 건너뜀');
+    $('cond-result').innerHTML = `결과: <b>No.${pad2(d.no)}</b> ${d.name.replace('<br>', ' ')} · ${THEME_LABEL[themeOf(c)]} · 신분 ${LEVELS[c.level - 1]}` + (() => { const k = sceneKeys(c), n = k.filter(x => SCENE[x][0] > c.level).length; return `<br>덩찌 실루엣 ${n} / ${k.length}장`; })() + (c.ranked ? '' : '<br>06 도전 장원급제 화면 건너뜀');
   }
   function fillForm() {
     F.time.value = COND.time; F.bowl.value = COND.bowl; F.quiz.value = COND.quiz;
