@@ -470,6 +470,11 @@
   .story.is-entering .sura .bowl { animation: bowlDrop .45s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(.35s + var(--i) * 40ms); }
   @keyframes bowlDrop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
   .story[data-story="quiz"] .story__art--hanok { opacity: .3 !important; }
+  /* 05 수라상 아래: 신분은 밥그릇으로 오르니 「다음 신분까지 밥 N그릇」을 여기로 */
+  .hero-cap { left: 50%; top: 506px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
+  .bang { left: 47px; top: 266px; width: 280px; height: 230px; overflow: visible; }
+  .story.is-entering .bang .me { animation: bangMe .7s cubic-bezier(.34,1.56,.64,1) .6s both; transform-box: fill-box; transform-origin: center; }
+  @keyframes bangMe { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: none; } }
 
   /* 스토리 진행 표시 (11칸 중 2칸) */
   .time__progress { left: 16px; top: 52px; width: 343px; display: flex; gap: 4px; }
@@ -579,8 +584,7 @@
   .story__next-q { left: 50%; top: 40%; margin: -19px 0 0 -11px; }
   .story__next-tag { left: 50%; top: 186px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
   .story.has-next .story__next { display: block; }
-  .story.has-next .story__char { left: -8px; }
-  .story.has-next .story__bubble { left: -55px; }
+  .story[data-story="rank"] .story__char, .story[data-story="rank"] .story__bubble, .story[data-story="rank"] .story__next { display: none !important; }
   .story.is-entering .story__next { animation: storyFade .6s ease-out .9s both; }
   .story__char { left: 47px; top: 258px; width: 280px; height: 280px; object-fit: cover; }
 
@@ -952,6 +956,7 @@
       <img class="story__char" src="assets/level/2-bob.gif" alt="덩찌">
       <!-- 05 수라상 소품: 먹인 그릇 수만큼 소반 위에 그릇이 쌓임 -->
       <div class="hero-shadow" aria-hidden="true"></div>
+      <p class="hero-cap" id="next-cap">다음 신분까지 밥 7그릇</p>
       <svg class="sura" id="sura" viewBox="0 0 280 220" width="280" height="220" aria-label="이번 달 먹인 밥그릇"></svg>
       <div class="story__art story__art--gulbi" style="left:265px;top:69px;width:92px;height:306px;opacity:.6" aria-hidden="true"><span style="inset:3.17% 9.58% 1.22% 8.68%"><span style="inset:-0.14% 0 -0.14% 0"><img src="assets/story/bg/bowl/8d56d.svg" alt=""></span></span></div>
       <div class="story__bubble" aria-hidden="true">
@@ -974,16 +979,9 @@
         <p class="story__sub">장원 급제가 코앞이구먼</p>
       </div>
       <p class="story__hint">나만의 덩찌 보러가기 &gt;</p>
-      <div class="story__next" aria-label="다음 신분 (아직 비공개)">
-        <img class="story__next-shadow" src="assets/level/3-shadow.png" alt="">
-        <img class="story__next-q" src="assets/popup/question.svg" width="22.716" height="37.8394" alt="">
-        <span class="story__next-tag" id="next-tag">다음 신분까지 밥 7그릇</span>
-      </div>
-      <img class="story__char" src="assets/level/2-up.gif" alt="덩찌">
-      <div class="story__bubble" aria-hidden="true">
-        <div class="story__bubble-box">장원급제가 코앞!</div>
-        <div class="story__bubble-tail"><img src="assets/popup/bubble-tail.svg" alt=""></div>
-      </div>
+      <div class="hero-shadow" aria-hidden="true"></div>
+      <!-- 06 방(榜): 장원급제 방에 내 순위 줄만 주황으로 표시, 다른 이름은 ○○○ -->
+      <svg class="bang" id="bang" viewBox="0 0 280 230" width="280" height="230" aria-label="도전 장원급제 방"></svg>
       <div class="story__home"></div>
     </section>
 
@@ -1818,16 +1816,41 @@
     }).join('');
     const ch = $('story-bowl').querySelector('.story__char');
     ch.src = lvArt(lv, P.p05); ch.alt = sura ? '밥을 먹는 덩찌' : '배고픈 덩찌';
-    const rc = $('story-rank').querySelector('.story__char');
-    rc.src = lvArt(lv, P.p06 || (lv > 1 ? 'up' : 'main')); rc.alt = `신난 ${me} 덩찌`;
-    const r = $('story-rank'), nx = r.querySelector('.story__next');
-    r.classList.toggle('has-next', lv < 9);
-    if (lv < 9) nx.querySelector('.story__next-shadow').src = `assets/level/${lv + 1}-shadow.png`;
-    $('next-tag').textContent = `다음 신분까지 밥 ${COND.next}그릇`;
+    // 06은 방(榜) 소품이라 덩찌 없음
+    const nc = $('next-cap');
+    nc.hidden = lv >= 9; nc.textContent = `다음 신분까지 밥 ${COND.next}그릇`;
     applyMypageLevel(lv);
-    r.querySelector('.story__bubble-box').textContent = lv < 9 ? '다음 신분이 코앞!' : '장원급제가 코앞!';
   }
   let POSES = null;
+  // 06 방(榜): 오른쪽부터 세로줄로 장원(1위) · ⋯ · 내 앞뒤 순위. 내 줄만 주황 바탕 + 「나」 + 인장, 다른 이름은 ○○○
+  function drawBang(era, rank) {
+    const svg = $('bang'); if (!svg) return;
+    const H = '#9a7442', cols = [];
+    if (rank <= 4) for (let k = 1; k <= 7; k++) cols.push(k);
+    else { cols.push(1, 0); for (let k = rank - 2; k <= rank + 2; k++) cols.push(k); }   // 0 = ⋯
+    const W = 27, x0 = 236;   // 맨 오른쪽 줄 중심
+    let g = `<g stroke="${H}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">`;
+    // 기와 지붕 · 기둥 · 한지
+    g += `<path d="M10 34 Q140 18 270 34 L262 46 L18 46 Z" fill="#d9c49b"/>`;
+    g += `<path d="M24 46 L256 46" stroke-width="2"/>`;
+    g += `<rect x="22" y="46" width="12" height="172" fill="#e2c08a"/><rect x="246" y="46" width="12" height="172" fill="#e2c08a"/>`;
+    g += `<rect x="40" y="56" width="200" height="152" fill="#fffaf0"/>`;
+    g += `</g>`;
+    g += `<text x="140" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#8a6f45">${era} 장원급제 방</text>`;
+    g += `<path d="M48 84 L232 84" stroke="${H}" stroke-width="1.2" stroke-opacity=".5"/>`;
+    cols.forEach((r, i) => {
+      const cx = x0 - i * W;
+      if (i > 0) g += `<path d="M${cx + W / 2} 88 L${cx + W / 2} 200" stroke="${H}" stroke-width="1" stroke-opacity=".25"/>`;
+      if (r === 0) { g += `<text x="${cx}" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#b79a68">⋮</text>`; return; }
+      const me = r === rank, top = r === 1 ? '장원' : `${r}위`;
+      if (me) g += `<g class="me"><rect x="${cx - 12}" y="88" width="24" height="112" rx="4" fill="#ffe3b8" stroke="#ffb35c" stroke-width="1.6"/></g>`;
+      g += `<text x="${cx}" y="102" text-anchor="middle" font-size="${r === 1 ? 11 : 10}" font-weight="700" fill="${me ? '#ff8a00' : r === 1 ? '#8a6f45' : '#b79a68'}">${top}</text>`;
+      const name = me ? ['나'] : ['○', '○', '○'];
+      name.forEach((c, k) => { g += `<text x="${cx}" y="${me ? 140 : 124 + k * 18}" text-anchor="middle" font-size="${me ? 16 : 12}" font-weight="700" fill="${me ? '#1a1a1a' : '#cdb48a'}">${c}</text>`; });
+      if (me) g += `<g class="me"><circle cx="${cx}" cy="178" r="10" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2"/><text x="${cx}" y="182" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">及</text></g>`;
+    });
+    svg.innerHTML = g;
+  }
   // 05 수라상: 먹인 그릇 수만큼(4그릇당 1개, 최대 15개) 빈 그릇을 탑처럼 쌓고, 맨 위엔 밥 담긴 그릇. 소박형은 그릇 몇 개뿐
   function drawSura(count) {
     const svg = $('sura'); if (!svg) return;
@@ -1878,6 +1901,7 @@
     bowl.querySelector('.story__bubble-box').textContent = sura ? '맛이 좋구먼' : '한 그릇만 주시게..';
     applyLevel(COND.level);
     drawSura(COND.bowl);
+    drawBang(COND.era, COND.rankNo);
     $('story-rank').querySelector('.story__title').innerHTML = `<em>${COND.era} ${COND.rankNo}위</em>라는<br>성과를 달성하였소`;
     STEPS = COND.ranked ? ALL_STEPS : ALL_STEPS.slice(0, 3);   // 미참여면 06 없이 05 → 07
     screen.classList.toggle('no-rank', !COND.ranked);
