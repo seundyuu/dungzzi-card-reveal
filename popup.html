@@ -453,13 +453,12 @@
 
   /* 03 앙부일구 그래프 (v2-stamp): 큰 덩찌 대신 해시계 카드 + 카드 위로 고개 내민 작은 덩찌 */
   .time .time__char, .time .time__shadow, .time[data-time] [data-only].time__char, .time[data-time] [data-only].time__shadow { display: none !important; }
-  .dial { left: 24px; top: 268px; width: 327px; height: 254px; box-sizing: border-box; padding: 20px 0 0; display: flex;   /* 카드 배경 없이 해시계만 */ flex-direction: column; align-items: center; }
-  .dial__svg { display: block; overflow: visible; width: 254px; height: 196px; }
-  .dial__cap { margin-top: 4px; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 12px; }
-  .time__mini { left: 0; top: 250px; width: 96px; height: 96px; object-fit: cover; z-index: 2; }
-  .time .time__bubble { left: 100px; top: 262px; width: auto; align-items: flex-start; z-index: 3; }
-  .time .time__bubble-box { font-size: 14px; line-height: 20px; padding: 9px 16px; }
-  .time .time__bubble-tail { transform: rotate(90deg); position: absolute; left: -15px; top: 12px; }
+  /* 03 구도 = 06처럼 왼쪽 큰 덩찌 + 오른쪽 소품(해시계) · 말풍선은 덩찌 위 */
+  .dial { left: 200px; top: 356px; width: 170px; height: 170px; display: flex; flex-direction: column; align-items: center; }
+  .dial__svg { display: block; overflow: visible; width: 170px; height: 132px; }
+  .dial__cap { margin-top: 2px; white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
+  .time__mini { left: -8px; top: 258px; width: 280px; height: 280px; object-fit: cover; }
+  .time .time__bubble { left: -55px; }
   .time.is-entering .dial { animation: timePop .6s cubic-bezier(.34,1.56,.64,1) .3s both; }
   .time.is-entering #dial-needle { animation: dialNeedle .9s cubic-bezier(.22,1,.36,1) .7s both; transform-origin: 150px 178px; }
   .time.is-entering .time__mini { animation: timePop .6s cubic-bezier(.34,1.56,.64,1) .9s both; }
@@ -549,25 +548,22 @@
   .story__art img { display: block; width: 100%; height: 100%; max-width: none; }
   .story__art--fade { left: -12px; top: 330.58px; width: 400px; height: 157.422px; background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 45%, #fff 100%); }
   /* 04 퀴즈 도장판 (예시) */
-  .stamp { left: 28px; top: 150px; width: 319px; padding: 16px 14px 14px; }   /* 카드 배경 없이 달력만 */
-  /* 덩찌 그림체에 맞춘 손그림 테두리 (검정 #333 2.5px + 살짝 떨리는 선) */
-  .ink-defs { position: absolute; }
-  .ink-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .ink-frame rect { fill: none; stroke: #333; stroke-width: 2.5; }
-  .stamp__head { text-align: center; font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 12px; letter-spacing: -.2px; }
-  .stamp__head b { color: #ff8a00; }
-  .stamp__week, .stamp__days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; text-align: center; }
-  .stamp__week span { font-size: 11px; font-weight: 600; color: #1a1a1a; opacity: .55; padding-bottom: 4px; }
-  /* 덩찌 선으로 그린 도장 칸 (거의 검정 1.6px · 18마디 손그림 원 · 흰 면) */
-  .stamp__days span { position: relative; z-index: 0; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #1a1a1a; }
-  .stamp__days span.d::before { content: ""; position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; z-index: -1;
-    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M29.3%2016%20L28.5%2020.6%20L26.2%2024.6%20L22.7%2027.6%20L18.3%2029.1%20L13.7%2029.2%20L9.5%2027.2%20L5.9%2024.5%20L3.4%2020.6%20L2.7%2016%20L3.4%2011.4%20L6%207.6%20L9.4%204.6%20L13.7%203.1%20L18.3%203%20L22.6%204.5%20L25.9%207.7%20L28.3%2011.5%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%231a1a1a%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center / contain no-repeat; }
-  .stamp__days span.is-on { color: transparent; }
-  .stamp__days span.is-on::after { content: ""; position: absolute; left: 50%; top: 50%; width: 21px; height: 21px; margin: -10.5px 0 0 -10.5px;   /* 덩찌 선 칸 안에 쏙 */
+  /* 04 구도 = 왼쪽 큰 덩찌 + 오른쪽 한지 족자(도장판) · 배경 소품과 같은 금빛 베이지 선 */
+  .story[data-story="quiz"] .story__char { left: -8px; }
+  .story[data-story="quiz"] .story__bubble { left: -55px; }
+  .stamp { left: 206px; top: 324px; width: 152px; padding: 12px 10px 12px; box-sizing: border-box; background: #fbf3e0; border-left: 1.5px solid #c9a264; border-right: 1.5px solid #c9a264; }
+  .stamp::before, .stamp::after { content: ""; position: absolute; left: -8px; right: -8px; height: 8px; border-radius: 4px; background: #e9d2a3; border: 1.5px solid #c9a264; }
+  .stamp::before { top: -6px; }
+  .stamp::after { bottom: -6px; }
+  .stamp__head { text-align: center; font-size: 12px; font-weight: 700; color: #8a6f45; margin-bottom: 6px; letter-spacing: -.2px; }
+  .stamp__days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1px; }
+  .stamp__days span { position: relative; z-index: 0; height: 20px; font-size: 0; }
+  .stamp__days span.d::before { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; z-index: -1;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M17.4%2010.1%20L16.8%2013.3%20L14.7%2015.9%20L11.5%2017.2%20L8.5%2017.3%20L5.5%2015.7%20L3.3%2013.1%20L2.6%2010%20L3.2%206.7%20L5.3%204.3%20L8.4%202.7%20L11.7%202.7%20L14.6%204.1%20L16.5%206.9%20Z%22%20fill%3D%22%23fffaf0%22%20stroke%3D%22%23c9a264%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center / contain no-repeat; }
+  .stamp__days span.is-on::after { content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px;   /* 족자 칸 안에 쏙 */
     background: url("assets/stamp/stamp-bold.png") center / contain no-repeat;   /* 캘린더 상점 Calendar Date_Full 스탬프 (Figma 913:8853) */ transform: rotate(var(--r, -8deg)); }
   .story.is-entering .stamp__days span.is-on::after { animation: stampIn .9s cubic-bezier(.22,1,.36,1) .5s both; }   /* 한 번에, 부드럽게 내려앉음 */
   @keyframes stampIn { from { opacity: 0; transform: rotate(var(--r)) scale(1.25); } 60% { opacity: 1; } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
-  .story[data-story="quiz"] .story__art--hanok { display: none; }   /* 도장판만 깔끔하게 */
 
   /* 06 랭킹: 내 덩찌 + 다음 신분 실루엣 하나 (예시) */
   .story__next { display: none; left: 182px; top: 300px; width: 200px; height: 200px; }
@@ -872,22 +868,22 @@
         <svg class="dial__svg" viewBox="0 0 300 232" width="300" height="232" aria-hidden="true">
           <ellipse cx="150" cy="219" rx="104" ry="9" fill="#000" opacity=".07"/>
           <!-- 덩찌 선: 거의 검정(#1a1a1a) · 고른 굵기 · 짧은 직선을 이어 그린 듯한 손맛 (곡선도 다각형으로) -->
-          <g stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M113.2 194.1 L115.7 194.3 L118.4 195.9 L120.2 197.9 L121.7 200.3 L122 202.8 L121.8 205.2 L121.5 207.9 L120.2 210.4 L118.3 212.2 L115.7 213.6 L112.8 213.9 L109 214.1 L106.3 213.5 L103.9 212.2 L101.5 210.2 L100.4 207.6 L99.9 204.9 L100 202.9 L100.4 200.4 L101.9 197.8 L103.8 195.8 L106.1 194.3 L108.8 194.2 Z" fill="#dfae5f"/>
-            <path d="M191.1 194.2 L193.6 194.5 L196.3 195.8 L198.2 197.9 L199.4 200.2 L200.1 203.2 L200.1 205.1 L199.7 207.9 L198.2 210.4 L196.5 212.4 L193.7 213.7 L191.1 214 L187 214 L184.3 213.6 L181.5 212.3 L179.9 210.4 L178.5 207.7 L178.1 205 L178 203.1 L178.3 200.3 L179.5 197.8 L181.7 195.6 L184.3 194.4 L187 194.2 Z" fill="#dfae5f"/>
-            <path d="M124 172 L137 176 L150 177 L163 176 L176 172 L178 186 L182 202 L166 206 L150 207 L134 206 L118 202 L122 186 Z" fill="#eebd6b"/>
-            <path d="M91.9 197.8 L94.4 198.5 L96.6 199.4 L98.6 201.4 L99.6 203.7 L99.9 206.1 L99.9 208 L99.7 210.6 L98.6 212.7 L96.7 214.4 L94.3 215.6 L92.1 216.1 L74.1 216.2 L71.4 215.5 L69.3 214.4 L67.4 212.7 L66.4 210.5 L65.9 208.1 L66.2 206 L66.2 203.3 L67.7 201.1 L69.4 199.6 L71.5 198.5 L73.8 197.9 Z" fill="#eebd6b"/>
-            <path d="M226 197.8 L228.6 198.3 L230.6 199.3 L232.5 201.3 L233.7 203.6 L234.1 206.2 L234.1 207.9 L233.6 210.3 L232.3 212.7 L230.8 214.3 L228.4 215.5 L226.1 216 L208 216.1 L205.5 215.7 L203.5 214.3 L201.7 212.8 L200.2 210.5 L200.1 208.2 L200 206 L200.5 203.6 L201.7 201.3 L203.4 199.4 L205.6 198.5 L208.1 198.1 Z" fill="#eebd6b"/>
-            <path d="M284 66 L283.1 79.9 L280.8 93.6 L276.5 107 L270.6 119.8 L263.5 132.1 L254.6 143.2 L244.6 153.8 L233.6 162.8 L221.5 171.2 L208.2 177.8 L194.1 182.8 L179.8 186.7 L164.9 189.1 L149.8 190 L135 189.4 L120.2 186.9 L105.7 183.1 L91.8 177.6 L78.9 171.2 L66.6 163 L55.2 153.6 L45.2 143.1 L36.6 131.9 L29.4 119.8 L23.7 107.1 L19.2 93.5 L17 79.9 L16 66 Z" fill="#f2c879"/>
+          <g stroke="#b8925a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M113.2 194.1 L115.7 194.3 L118.4 195.9 L120.2 197.9 L121.7 200.3 L122 202.8 L121.8 205.2 L121.5 207.9 L120.2 210.4 L118.3 212.2 L115.7 213.6 L112.8 213.9 L109 214.1 L106.3 213.5 L103.9 212.2 L101.5 210.2 L100.4 207.6 L99.9 204.9 L100 202.9 L100.4 200.4 L101.9 197.8 L103.8 195.8 L106.1 194.3 L108.8 194.2 Z" fill="#ead3a6"/>
+            <path d="M191.1 194.2 L193.6 194.5 L196.3 195.8 L198.2 197.9 L199.4 200.2 L200.1 203.2 L200.1 205.1 L199.7 207.9 L198.2 210.4 L196.5 212.4 L193.7 213.7 L191.1 214 L187 214 L184.3 213.6 L181.5 212.3 L179.9 210.4 L178.5 207.7 L178.1 205 L178 203.1 L178.3 200.3 L179.5 197.8 L181.7 195.6 L184.3 194.4 L187 194.2 Z" fill="#ead3a6"/>
+            <path d="M124 172 L137 176 L150 177 L163 176 L176 172 L178 186 L182 202 L166 206 L150 207 L134 206 L118 202 L122 186 Z" fill="#f1dcb2"/>
+            <path d="M91.9 197.8 L94.4 198.5 L96.6 199.4 L98.6 201.4 L99.6 203.7 L99.9 206.1 L99.9 208 L99.7 210.6 L98.6 212.7 L96.7 214.4 L94.3 215.6 L92.1 216.1 L74.1 216.2 L71.4 215.5 L69.3 214.4 L67.4 212.7 L66.4 210.5 L65.9 208.1 L66.2 206 L66.2 203.3 L67.7 201.1 L69.4 199.6 L71.5 198.5 L73.8 197.9 Z" fill="#f1dcb2"/>
+            <path d="M226 197.8 L228.6 198.3 L230.6 199.3 L232.5 201.3 L233.7 203.6 L234.1 206.2 L234.1 207.9 L233.6 210.3 L232.3 212.7 L230.8 214.3 L228.4 215.5 L226.1 216 L208 216.1 L205.5 215.7 L203.5 214.3 L201.7 212.8 L200.2 210.5 L200.1 208.2 L200 206 L200.5 203.6 L201.7 201.3 L203.4 199.4 L205.6 198.5 L208.1 198.1 Z" fill="#f1dcb2"/>
+            <path d="M284 66 L283.1 79.9 L280.8 93.6 L276.5 107 L270.6 119.8 L263.5 132.1 L254.6 143.2 L244.6 153.8 L233.6 162.8 L221.5 171.2 L208.2 177.8 L194.1 182.8 L179.8 186.7 L164.9 189.1 L149.8 190 L135 189.4 L120.2 186.9 L105.7 183.1 L91.8 177.6 L78.9 171.2 L66.6 163 L55.2 153.6 L45.2 143.1 L36.6 131.9 L29.4 119.8 L23.7 107.1 L19.2 93.5 L17 79.9 L16 66 Z" fill="#f3e0b8"/>
             <clipPath id="dial-clip"><path d="M271 66 L270.4 78.3 L267.8 90.5 L264.3 102.2 L258.9 113.7 L252.6 124.6 L244.4 134.5 L235.4 143.6 L225.6 151.9 L214.4 159.1 L202.4 165.2 L189.8 169.9 L176.8 173.2 L163.4 175.2 L150.2 176.1 L136.4 175.5 L123 173.2 L110.2 169.9 L97.3 165.3 L85.5 159 L74.7 151.9 L64.4 143.6 L55.2 134.6 L47.4 124.6 L40.9 113.7 L36 102.3 L32.1 90.6 L29.6 78.2 L29 66 Z"/></clipPath>
-            <path d="M271 66 L270.4 78.3 L267.8 90.5 L264.3 102.2 L258.9 113.7 L252.6 124.6 L244.4 134.5 L235.4 143.6 L225.6 151.9 L214.4 159.1 L202.4 165.2 L189.8 169.9 L176.8 173.2 L163.4 175.2 L150.2 176.1 L136.4 175.5 L123 173.2 L110.2 169.9 L97.3 165.3 L85.5 159 L74.7 151.9 L64.4 143.6 L55.2 134.6 L47.4 124.6 L40.9 113.7 L36 102.3 L32.1 90.6 L29.6 78.2 L29 66 Z" fill="#fffdf6" stroke="none"/>
+            <path d="M271 66 L270.4 78.3 L267.8 90.5 L264.3 102.2 L258.9 113.7 L252.6 124.6 L244.4 134.5 L235.4 143.6 L225.6 151.9 L214.4 159.1 L202.4 165.2 L189.8 169.9 L176.8 173.2 L163.4 175.2 L150.2 176.1 L136.4 175.5 L123 173.2 L110.2 169.9 L97.3 165.3 L85.5 159 L74.7 151.9 L64.4 143.6 L55.2 134.6 L47.4 124.6 L40.9 113.7 L36 102.3 L32.1 90.6 L29.6 78.2 L29 66 Z" fill="#fffaf0" stroke="none"/>
             <g id="dial-segs" clip-path="url(#dial-clip)"></g>
             <path d="M271 66 L270.4 78.3 L267.8 90.5 L264.3 102.2 L258.9 113.7 L252.6 124.6 L244.4 134.5 L235.4 143.6 L225.6 151.9 L214.4 159.1 L202.4 165.2 L189.8 169.9 L176.8 173.2 L163.4 175.2 L150.2 176.1 L136.4 175.5 L123 173.2 L110.2 169.9 L97.3 165.3 L85.5 159 L74.7 151.9 L64.4 143.6 L55.2 134.6 L47.4 124.6 L40.9 113.7 L36 102.3 L32.1 90.6 L29.6 78.2 L29 66 Z" fill="none"/>
-            <path d="M284.9 57.2 L287.4 57.5 L289.1 58.5 L290.6 60 L291.8 61.8 L291.8 64 L292 65.1 L291.7 67 L290.8 68.9 L289.2 70.5 L287.1 71.8 L284.9 71.9 L15 72.1 L13 71.7 L11.1 70.7 L9.5 68.9 L8.2 67.2 L7.9 65.1 L8.1 64 L8.5 61.9 L9.3 59.8 L11 58.5 L12.7 57.5 L15.2 57 Z" fill="#f7d58e"/>
-            <g stroke="none" fill="#1a1a1a"><circle cx="40" cy="64.5" r="2"/><circle cx="105" cy="64.5" r="2"/><circle cx="195" cy="64.5" r="2"/><circle cx="260" cy="64.5" r="2"/></g>
+            <path d="M284.9 57.2 L287.4 57.5 L289.1 58.5 L290.6 60 L291.8 61.8 L291.8 64 L292 65.1 L291.7 67 L290.8 68.9 L289.2 70.5 L287.1 71.8 L284.9 71.9 L15 72.1 L13 71.7 L11.1 70.7 L9.5 68.9 L8.2 67.2 L7.9 65.1 L8.1 64 L8.5 61.9 L9.3 59.8 L11 58.5 L12.7 57.5 L15.2 57 Z" fill="#f7e8c8"/>
+            <g stroke="none" fill="#b8925a"><circle cx="40" cy="64.5" r="2"/><circle cx="105" cy="64.5" r="2"/><circle cx="195" cy="64.5" r="2"/><circle cx="260" cy="64.5" r="2"/></g>
             <g id="dial-needle"></g>
           </g>
-          <g id="dial-labels" font-size="12" font-weight="700" text-anchor="middle" fill="#1a1a1a" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"></g>
+          <g id="dial-labels" font-size="12" font-weight="700" text-anchor="middle" fill="#b8925a" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"></g>
         </svg>
         <p class="dial__cap" id="dial-cap">진시 · 오전 7~9시</p>
       </div>
@@ -918,9 +914,14 @@
         <p class="story__sub">조금 더 성실하게 정진하시게</p>
       </div>
       <p class="story__hint">화면을 눌러 넘기기 &gt;</p>
+      <img class="story__char" id="quiz-char" src="assets/level/2-main.gif" alt="덩찌">
+      <div class="story__bubble" aria-hidden="true">
+        <div class="story__bubble-box">공부 힘들지?</div>
+        <div class="story__bubble-tail"><img src="assets/popup/bubble-tail.svg" alt=""></div>
+      </div>
+      <!-- 도장판 = 한지 족자 소품 (배경 소품 톤) -->
       <div class="stamp" aria-label="12월 오늘의 퀴즈 도장판">
-        <p class="stamp__head"><b>12월</b> 오늘의 퀴즈 도장판</p>
-        <div class="stamp__week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <p class="stamp__head">12월 도장</p>
         <div class="stamp__days" id="stamp-days"></div>
       </div>
       <div class="story__home"></div>
@@ -1541,20 +1542,20 @@
         return 'M' + pts.join(' L'); };
       const left = i === 0 ? `M0 ${TOP - 2} L0 ${BY + 12} L${BX} ${BY + 12} L${BX} ${BY}` : `M${x0} ${TOP} Q${cp(x0)} ${BX} ${BY}`;
       const right = i === 2 ? `L${BX} ${BY + 12} L300 ${BY + 12} L300 ${TOP - 2} Z` : `Q${cp(x1)} ${x1} ${TOP} Z`;
-      segs.appendChild(el('path', { d: `${left} ${right}`, fill: on ? '#ffa53d' : '#fffdf6', stroke: 'none' }));
+      segs.appendChild(el('path', { d: `${left} ${right}`, fill: on ? '#ffb35c' : '#fffaf0', stroke: 'none' }));
       if (i > 0) segs.appendChild(el('path', { d: poly(x0), fill: 'none' }));
       for (let k = 1; k < 3; k++) {   // 구간 안 잔눈금 (해시계 느낌)
         const xk = x0 + (x1 - x0) * k / 3;
         segs.appendChild(el('path', { d: poly(xk), fill: 'none', 'stroke-width': '1.2', 'stroke-opacity': '.22' }));
       }
       const cx = (x0 + x1) / 2;
-      labels.appendChild(el('text', on ? { x: cx, y: TOP - 14, fill: '#ff8a00', 'font-size': '15', 'font-weight': '800' } : { x: cx, y: TOP - 14 }, o.name));
-      labels.appendChild(el('text', { x: cx + (BX - cx) * .12, y: TOP + 22, 'font-size': '10', 'font-weight': '600', fill: on ? '#fff' : '#8a7a5a', stroke: 'none' }, o.hours));
+      labels.appendChild(el('text', on ? { x: cx, y: TOP - 16, fill: '#ff8a00', 'font-size': '20', 'font-weight': '800' } : { x: cx, y: TOP - 16 }, o.name));
+      labels.appendChild(el('text', { x: cx + (BX - cx) * .12, y: TOP + 26, 'font-size': '14', 'font-weight': '700', fill: on ? '#fff' : '#b79a68', stroke: 'none' }, o.hours));
     });
     const mx = (x(pk) + x(pk + 1)) / 2;
     needle.append(
-      el('path', { d: `M${BX} ${BY - 6} L${mx + (BX - mx) * .3} ${TOP + 40}`, stroke: '#1a1a1a', 'stroke-width': '4', 'stroke-linecap': 'round' }),
-      el('circle', { cx: BX, cy: BY - 6, r: '6', fill: '#fffdf6' }));
+      el('path', { d: `M${BX} ${BY - 6} L${mx + (BX - mx) * .3} ${TOP + 40}`, stroke: '#8a6a3a', 'stroke-width': '5', 'stroke-linecap': 'round' }),
+      el('circle', { cx: BX, cy: BY - 6, r: '7', fill: '#fffaf0' }));
     $('dial-cap').textContent = SLOTS[pk].cap;
   }
   const time = $('time');
@@ -1767,19 +1768,24 @@
   // 한 흐름(03 시간대 · 04 퀴즈 · 05 밥그릇 · 06 랭킹)에서 겹쳐 보이는 덩찌가 가장 적은 조합을 고름 (지금 리소스 안에서 최선)
   function planPoses(lv, sura, ranked, time) {
     const has = p => p !== 'up' || lv > 1;   // 노비는 신분상승 GIF 없음
-    const C03 = ['hungry', 'main', 'full', 'up', 'bob'].filter(has), C05 = sura ? ['bob', 'full'] : ['hungry'];
-    const C06 = ranked ? (lv > 1 ? ['up', 'full', 'hungry', 'bob', 'main'] : ['main', 'full', 'hungry']) : [null];   // 노비 06은 04(기본)와 달라 보이게
+    // 점심·저녁 03은 헤롱한 자세(배고픈, 노비는 벌러덩 배부른도) 빼고 — 「한 장만 더 읽겠소」 · 「주경야독」과 안 맞음
+    const dizzy = p => p === 'hungry' || (lv === 1 && p === 'full');
+    const C03 = ['hungry', 'full', 'up', 'bob', 'main'].filter(has).filter(p => time === 'morning' || !dizzy(p));
+    const C04 = ['main', 'hungry', 'up', 'full'].filter(has);   // 04 퀴즈 「공부 힘들지?」는 지친(배고픈) 자세도 어울림
+    const C05 = sura ? ['bob', 'full'] : ['hungry'];
+    const C06 = ranked ? (lv > 1 ? ['up', 'full', 'hungry', 'bob', 'main'] : ['full', 'hungry']) : [null];   // 노비 06은 04(기본)와 달라 보이게
     let best = null;
-    for (const a of C03) for (const c of C05) for (const d of C06) {
-      const list = [a, c, d].filter(Boolean), looks = list.map(x => LOOK(lv, x));
+    for (const a of C03) for (const b of C04) for (const c of C05) for (const d of C06) {
+      const list = [a, b, c, d].filter(Boolean), looks = list.map(x => LOOK(lv, x));
       const dup = looks.length - new Set(looks).size;
       let cost = dup * 100 + (list.length - new Set(list).size) * 30;
       for (let i = 1; i < looks.length; i++) if (looks[i] === looks[i - 1]) cost += 10;   // 바로 이웃한 장끼리 겹치면 더 눈에 띔
-      if (d && d !== 'up' && !(lv === 1 && d === 'main')) cost += 4;                          // 06은 신분상승이 가장 자연스러움
+      if (d && d !== 'up') cost += 4;                          // 06은 신분상승이 가장 자연스러움
       if (a === 'up') cost += 3;
       if (time === 'morning' && a !== 'hungry') cost += 1;     // 아침 = 피곤(배고픈) 선호
       if (sura && c === 'bob') cost += 1;
-      if (!best || cost < best.cost) best = { cost, dup, p03: a, p04: 'main', p05: c, p06: d };
+      if (b === 'hungry') cost += 2; else if (b !== 'main') cost += 4;   // 04는 기본이 1순위
+      if (!best || cost < best.cost) best = { cost, dup, p03: a, p04: b, p05: c, p06: d };
     }
     return best;
   }
@@ -1790,6 +1796,7 @@
     $('popup').querySelector('.popup__home-char').src = lvArt(lv, 'main');
     document.querySelectorAll('.time__char').forEach(img => { img.src = lvArt(lv, P.p03); img.alt = `${me} 덩찌`; });
     $('time-mini').src = lvArt(lv, P.p03);
+    $('quiz-char').src = lvArt(lv, P.p04); $('quiz-char').alt = `공부하는 ${me} 덩찌`;
     // 04 도장판
     const days = $('stamp-days'), n = Math.min(31, COND.quiz), on = new Set();
     for (let i = 0; i < n; i++) on.add(1 + Math.floor(i * 31 / Math.max(n, 1)));
