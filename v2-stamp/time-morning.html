@@ -1508,35 +1508,35 @@
   };
   let ACTIVE_TIME = COND.time;
   // 앙부일구: 십이시진(자~해, 2시간씩)을 반구 안에 부채꼴로. 공부량은 진하기, 가장 많은 시진에 그림자 바늘
-  const SIJIN = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
-  const PEAK = { morning: 4, afternoon: 7, night: 10 };   // 진시(07~09) · 미시(13~15) · 술시(19~21)
-  const sijinTime = i => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24, ap = h => (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12);
-    return `${ap(a)}~${(b % 12) || 12}시`; };
+  // 앙부일구: 하루를 딱 3등분 — 아침(06~12) · 점심(12~22) · 저녁(22~06). 가장 많이 공부한 구간을 진하게 + 그림자 바늘
+  const SLOTS = [
+    { key: 'morning', name: '아침', hours: '6~12시', cap: '아침 · 오전 6시~낮 12시' },
+    { key: 'afternoon', name: '점심', hours: '12~22시', cap: '점심 · 낮 12시~밤 10시' },
+    { key: 'night', name: '저녁', hours: '22~6시', cap: '저녁 · 밤 10시~새벽 6시' },
+  ];
   function drawDial(time) {
-    const pk = PEAK[time], ns = 'http://www.w3.org/2000/svg', L = 24, R = 276, TOP = 66, BX = 150, BY = 182;
+    const pk = Math.max(0, SLOTS.findIndex(o => o.key === time)), ns = 'http://www.w3.org/2000/svg', L = 24, R = 276, TOP = 66, BX = 150, BY = 182;
     const segs = $('dial-segs'), labels = $('dial-labels'), needle = $('dial-needle');
     segs.innerHTML = labels.innerHTML = needle.innerHTML = '';
-    const x = k => L + (R - L) * k / 12;
-    for (let i = 0; i < 12; i++) {
-      const w = i < 3 ? .04 : Math.max(.08, Math.exp(-((i - pk) ** 2) / 3.2));   // 자·축·인(한밤)은 거의 0 (프로토타입 데이터)
-      const x0 = x(i), x1 = x(i + 1);
-      const seg = document.createElementNS(ns, 'path');
-      seg.setAttribute('d', `M${x0} ${TOP} Q${x0 + (BX - x0) * .25} ${BY - 8} ${BX} ${BY} Q${x1 + (BX - x1) * .25} ${BY - 8} ${x1} ${TOP} Z`);
-      seg.setAttribute('fill', w > .7 ? '#ff9d2e' : w > .35 ? '#ffc46e' : w > .12 ? '#ffe3b3' : '#fff6df');   // 덩찌처럼 단색 면
-      seg.setAttribute('stroke-opacity', '.45');
-      segs.appendChild(seg);
-      const t = document.createElementNS(ns, 'text');
-      t.setAttribute('x', (x0 + x1) / 2); t.setAttribute('y', TOP - 9); t.textContent = SIJIN[i];
-      if (i === pk) { t.setAttribute('fill', '#ff8a00'); t.setAttribute('font-size', '14'); t.setAttribute('font-weight', '800'); }
-      labels.appendChild(t);
-    }
-    const mx = (x(pk) + x(pk + 1)) / 2, line = document.createElementNS(ns, 'path');
-    line.setAttribute('d', `M${BX} ${BY - 4} L${mx + (BX - mx) * .18} ${TOP + 22}`);
-    line.setAttribute('stroke', '#333'); line.setAttribute('stroke-width', '4'); line.setAttribute('stroke-linecap', 'round');
-    const dot = document.createElementNS(ns, 'circle');
-    dot.setAttribute('cx', BX); dot.setAttribute('cy', BY - 4); dot.setAttribute('r', '5.5'); dot.setAttribute('fill', '#333');
-    needle.append(line, dot);
-    $('dial-cap').textContent = `${SIJIN[pk]}시 · ${sijinTime(pk)}`;
+    const x = k => L + (R - L) * k / 3;
+    const el = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text) e.textContent = text; return e; };
+    const wedge = (a, b) => `M${a} ${TOP} Q${a + (BX - a) * .25} ${BY - 8} ${BX} ${BY} Q${b + (BX - b) * .25} ${BY - 8} ${b} ${TOP} Z`;
+    SLOTS.forEach((o, i) => {
+      const x0 = x(i), x1 = x(i + 1), on = i === pk;
+      segs.appendChild(el('path', { d: wedge(x0, x1), fill: on ? '#ff9d2e' : '#fff6df', 'stroke-width': '2' }));
+      for (let k = 1; k < 3; k++) {   // 구간 안 잔눈금 (해시계 느낌)
+        const xk = x0 + (x1 - x0) * k / 3;
+        segs.appendChild(el('path', { d: `M${xk} ${TOP} Q${xk + (BX - xk) * .25} ${BY - 8} ${BX} ${BY}`, fill: 'none', 'stroke-width': '1', 'stroke-opacity': '.25' }));
+      }
+      const cx = (x0 + x1) / 2;
+      labels.appendChild(el('text', on ? { x: cx, y: TOP - 10, fill: '#ff8a00', 'font-size': '15', 'font-weight': '800' } : { x: cx, y: TOP - 10 }, o.name));
+      labels.appendChild(el('text', { x: cx + (BX - cx) * .12, y: TOP + 22, 'font-size': '10', 'font-weight': '600', fill: on ? '#fff' : '#8a7a5a', stroke: 'none' }, o.hours));
+    });
+    const mx = (x(pk) + x(pk + 1)) / 2;
+    needle.append(
+      el('path', { d: `M${BX} ${BY - 4} L${mx + (BX - mx) * .3} ${TOP + 40}`, stroke: '#333', 'stroke-width': '4', 'stroke-linecap': 'round' }),
+      el('circle', { cx: BX, cy: BY - 4, r: '5.5', fill: '#333' }));
+    $('dial-cap').textContent = SLOTS[pk].cap;
   }
   const time = $('time');
   function showTime() {
