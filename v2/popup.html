@@ -1649,11 +1649,15 @@
   // 한 흐름(03 시간대 · 04 퀴즈 · 05 밥그릇 · 06 랭킹)에서 겹쳐 보이는 덩찌가 가장 적은 조합을 고름 (지금 리소스 안에서 최선)
   function planPoses(lv, sura, ranked, time) {
     const has = p => p !== 'up' || lv > 1;   // 노비는 신분상승 GIF 없음
-    const C03 = ['hungry', 'full', 'up', 'bob', 'main'].filter(has), C05 = sura ? ['bob', 'full'] : ['hungry'];
+    // 점심·저녁 03은 헤롱한 자세(배고픈, 노비는 벌러덩 배부른도) 빼고 — 「한 장만 더 읽겠소」 · 「주경야독」과 안 맞음
+    const dizzy = p => p === 'hungry' || (lv === 1 && p === 'full');
+    const C03 = ['hungry', 'full', 'up', 'bob', 'main'].filter(has).filter(p => time === 'morning' || !dizzy(p));
+    const C04 = ['main', 'hungry', 'up', 'full'].filter(has);   // 04 퀴즈 「공부 힘들지?」는 지친(배고픈) 자세도 어울림
+    const C05 = sura ? ['bob', 'full'] : ['hungry'];
     const C06 = ranked ? (lv > 1 ? ['up', 'full', 'hungry', 'bob', 'main'] : ['full', 'hungry']) : [null];   // 노비 06은 04(기본)와 달라 보이게
     let best = null;
-    for (const a of C03) for (const c of C05) for (const d of C06) {
-      const list = [a, 'main', c, d].filter(Boolean), looks = list.map(x => LOOK(lv, x));
+    for (const a of C03) for (const b of C04) for (const c of C05) for (const d of C06) {
+      const list = [a, b, c, d].filter(Boolean), looks = list.map(x => LOOK(lv, x));
       const dup = looks.length - new Set(looks).size;
       let cost = dup * 100 + (list.length - new Set(list).size) * 30;
       for (let i = 1; i < looks.length; i++) if (looks[i] === looks[i - 1]) cost += 10;   // 바로 이웃한 장끼리 겹치면 더 눈에 띔
@@ -1661,7 +1665,8 @@
       if (a === 'up') cost += 3;
       if (time === 'morning' && a !== 'hungry') cost += 1;     // 아침 = 피곤(배고픈) 선호
       if (sura && c === 'bob') cost += 1;
-      if (!best || cost < best.cost) best = { cost, dup, p03: a, p04: 'main', p05: c, p06: d };
+      if (b === 'hungry') cost += 2; else if (b !== 'main') cost += 4;   // 04는 기본이 1순위
+      if (!best || cost < best.cost) best = { cost, dup, p03: a, p04: b, p05: c, p06: d };
     }
     return best;
   }
