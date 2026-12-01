@@ -474,6 +474,13 @@
   .hero-cap { left: 50%; top: 506px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
   .bang { left: 47px; top: 266px; width: 280px; height: 230px; overflow: visible; }
   .story.is-entering .bang .me { animation: bangMe .7s cubic-bezier(.34,1.56,.64,1) .6s both; transform-box: fill-box; transform-origin: center; }
+  /* 장원: 방 위로 꽃잎(사각 꽃가루) 한 번 흩날림 */
+  .petals { display: none; left: 187px; top: 330px; width: 0; height: 0; z-index: 3; }
+  .story.is-champ .petals { display: block; }
+  .petals i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 1.5px; opacity: 0; }
+  .story.is-champ.is-entering .petals i { animation: petal 1.4s cubic-bezier(.22,1,.36,1) calc(.7s + var(--d)) both; }
+  @keyframes petal { 0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.6); } 15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 120px)) rotate(var(--r)) scale(1); } }
   @keyframes bangMe { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: none; } }
 
   /* 스토리 진행 표시 (11칸 중 2칸) */
@@ -981,6 +988,7 @@
       <p class="story__hint">나만의 덩찌 보러가기 &gt;</p>
       <div class="hero-shadow" aria-hidden="true"></div>
       <!-- 06 방(榜): 장원급제 방에 내 순위 줄만 주황으로 표시, 다른 이름은 ○○○ -->
+      <div class="petals" aria-hidden="true"><i style="--dx:90px;--dy:-110px;--r:109deg;--d:0.12s;background:#ffb35c"></i><i style="--dx:-31px;--dy:-162px;--r:40deg;--d:0.06s;background:#ffd9a8"></i><i style="--dx:116px;--dy:-138px;--r:81deg;--d:0.12s;background:#f3d48f"></i><i style="--dx:-39px;--dy:-113px;--r:67deg;--d:0.10s;background:#ff8a00"></i><i style="--dx:149px;--dy:-35px;--r:102deg;--d:0.01s;background:#ffe3b8"></i><i style="--dx:-111px;--dy:-118px;--r:104deg;--d:0.18s;background:#ffb35c"></i><i style="--dx:-129px;--dy:-98px;--r:2deg;--d:0.18s;background:#ffd9a8"></i><i style="--dx:-36px;--dy:-167px;--r:-13deg;--d:0.02s;background:#f3d48f"></i><i style="--dx:92px;--dy:-84px;--r:23deg;--d:0.19s;background:#ff8a00"></i><i style="--dx:-104px;--dy:-91px;--r:93deg;--d:0.09s;background:#ffe3b8"></i><i style="--dx:-33px;--dy:-160px;--r:149deg;--d:0.23s;background:#ffb35c"></i><i style="--dx:109px;--dy:-45px;--r:156deg;--d:0.04s;background:#ffd9a8"></i><i style="--dx:-142px;--dy:-115px;--r:91deg;--d:0.03s;background:#f3d48f"></i><i style="--dx:-60px;--dy:-157px;--r:-64deg;--d:0.07s;background:#ff8a00"></i><i style="--dx:149px;--dy:-82px;--r:-155deg;--d:0.09s;background:#ffe3b8"></i><i style="--dx:152px;--dy:-55px;--r:18deg;--d:0.19s;background:#ffb35c"></i><i style="--dx:-81px;--dy:-65px;--r:-177deg;--d:0.09s;background:#ffd9a8"></i><i style="--dx:-32px;--dy:-158px;--r:-58deg;--d:0.13s;background:#f3d48f"></i></div>
       <svg class="bang" id="bang" viewBox="0 0 280 230" width="280" height="230" aria-label="도전 장원급제 방"></svg>
       <div class="story__home"></div>
     </section>
@@ -1849,8 +1857,17 @@
       g += `<text x="${x}" y="${Y.rank}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${me ? '#ff8a00' : r === 1 ? '#8a6f45' : '#b79a68'}">${label}</text>`;
       if (me) g += `<text x="${x}" y="${Y.name + Y.step + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="#1a1a1a">나</text>`;
       else for (let k = 0; k < 3; k++) g += `<text x="${x}" y="${Y.name + k * Y.step}" text-anchor="middle" font-size="12" font-weight="700" fill="#cdb48a">○</text>`;
-      if (me) g += `<g class="me"><circle cx="${x}" cy="${Y.seal}" r="9.5" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2"/><text x="${x}" y="${Y.seal + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">及</text></g>`;
+      if (me && r === 1) g += `<g class="me"><rect x="${(cx(i) - 10).toFixed(1)}" y="${Y.seal - 22}" width="20" height="34" rx="3" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2" transform="rotate(-6 ${x} ${Y.seal - 5})"/><text x="${x}" y="${Y.seal - 9}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">壯</text><text x="${x}" y="${Y.seal + 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">元</text></g>`;
+      else if (me) g += `<g class="me"><circle cx="${x}" cy="${Y.seal}" r="9.5" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2"/><text x="${x}" y="${Y.seal + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">及</text></g>`;
     });
+    if (rank === 1) {   // 어사화: 지붕에서 장원 칸 쪽으로 늘어진 꽃가지
+      const ax = cx(0);
+      g += `<g class="me"><path d="M${ax - 34} 22 Q${ax - 6} 26 ${ax + 4} 52 Q${ax + 10} 70 ${ax + 2} 84" fill="none" stroke="${H}" stroke-width="2.2" stroke-linecap="round"/>`;
+      [[-30, 22], [-18, 24], [-6, 32], [2, 44], [6, 58], [6, 72], [2, 84]].forEach(([dx, y], k) => {
+        g += `<circle cx="${(ax + dx).toFixed(1)}" cy="${y}" r="${k % 2 ? 5.5 : 6.5}" fill="${k % 2 ? '#ffd9a8' : '#ffb35c'}" stroke="#e08a2b" stroke-width="1"/>`;
+      });
+      g += `</g>`;
+    }
     svg.innerHTML = g;
   }
   // 05 수라상: 먹인 그릇 수만큼(4그릇당 1개, 최대 15개) 빈 그릇을 탑처럼 쌓고, 맨 위엔 밥 담긴 그릇. 소박형은 그릇 몇 개뿐
@@ -1904,7 +1921,12 @@
     applyLevel(COND.level);
     drawSura(COND.bowl);
     drawBang(COND.era, COND.rankNo);
-    $('story-rank').querySelector('.story__title').innerHTML = `<em>${COND.era} ${COND.rankNo}위</em>라는<br>성과를 달성하였소`;
+    // 장원(1위)만 열외 문구 · 어사화 · 꽃잎 · 壯元 인장
+    const rk = $('story-rank'), champ = COND.rankNo === 1;
+    rk.classList.toggle('is-champ', champ);
+    rk.querySelector('.story__title').innerHTML = champ ? `<em>${COND.era} 장원 급제</em>를<br>이루었소!` : `<em>${COND.era} ${COND.rankNo}위</em>라는<br>성과를 달성하였소`;
+    rk.querySelector('.story__sub').textContent = champ ? '어사화를 꽂을 자격이 있구먼' : '장원 급제가 코앞이구먼';
+    rk.querySelector('.story__hint').textContent = champ ? '장원의 덩찌 보러가기 >' : '나만의 덩찌 보러가기 >';
     STEPS = COND.ranked ? ALL_STEPS : ALL_STEPS.slice(0, 3);   // 미참여면 06 없이 05 → 07
     screen.classList.toggle('no-rank', !COND.ranked);
   }
