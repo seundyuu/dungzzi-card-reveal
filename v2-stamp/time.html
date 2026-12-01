@@ -878,8 +878,10 @@
             <path d="M84 200 L216 200" stroke-width="3"/>
             <!-- 그릇: 통통한 반구 -->
             <path d="M16 66 A134 124 0 0 0 284 66 Z" fill="#f2c879"/>
-            <path d="M29 66 A121 110 0 0 0 271 66 Z" fill="#fffdf6" stroke-width="2.4"/>
-            <g id="dial-segs" stroke-width="1.6"></g>
+            <clipPath id="dial-clip"><path d="M29 66 A121 110 0 0 0 271 66 Z"/></clipPath>
+            <path d="M29 66 A121 110 0 0 0 271 66 Z" fill="#fffdf6" stroke="none"/>
+            <g id="dial-segs" stroke-width="1.6" clip-path="url(#dial-clip)"></g>
+            <path d="M29 66 A121 110 0 0 0 271 66 Z" fill="none" stroke-width="2.4"/>   <!-- 칸 위에 안쪽 테두리를 다시 그려 가장자리를 딱 맞춤 -->
             <rect x="8" y="57" width="284" height="15" rx="7.5" fill="#f7d58e"/>
             <g stroke="none" fill="#333"><circle cx="40" cy="64.5" r="2.2"/><circle cx="105" cy="64.5" r="2.2"/><circle cx="195" cy="64.5" r="2.2"/><circle cx="260" cy="64.5" r="2.2"/></g>
             <g id="dial-needle"></g>
@@ -1523,15 +1525,19 @@
     { key: 'night', name: '저녁', hours: '22~6시', cap: '저녁 · 밤 10시~새벽 6시' },
   ];
   function drawDial(time) {
-    const pk = Math.max(0, SLOTS.findIndex(o => o.key === time)), ns = 'http://www.w3.org/2000/svg', L = 24, R = 276, TOP = 66, BX = 150, BY = 182;
+    const pk = Math.max(0, SLOTS.findIndex(o => o.key === time)), ns = 'http://www.w3.org/2000/svg', L = 29, R = 271, TOP = 66, BX = 150, BY = 176;
     const segs = $('dial-segs'), labels = $('dial-labels'), needle = $('dial-needle');
     segs.innerHTML = labels.innerHTML = needle.innerHTML = '';
     const x = k => L + (R - L) * k / 3;
     const el = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text) e.textContent = text; return e; };
-    const wedge = (a, b) => `M${a} ${TOP} Q${a + (BX - a) * .25} ${BY - 8} ${BX} ${BY} Q${b + (BX - b) * .25} ${BY - 8} ${b} ${TOP} Z`;
     SLOTS.forEach((o, i) => {
       const x0 = x(i), x1 = x(i + 1), on = i === pk;
-      segs.appendChild(el('path', { d: wedge(x0, x1), fill: on ? '#ffa53d' : '#fffdf6', 'stroke-width': '2.4' }));
+      // 칸 경계는 바늘 축으로 모이는 곡선, 바깥쪽은 안쪽 그릇 모양(clip)으로 잘라 테두리에 딱 맞춤 (양 끝 칸은 넉넉히 바깥까지 칠함)
+      const cp = xx => `${xx + (BX - xx) * .25} ${BY - 8}`;
+      const left = i === 0 ? `M0 ${TOP - 2} L0 ${BY + 12} L${BX} ${BY + 12} L${BX} ${BY}` : `M${x0} ${TOP} Q${cp(x0)} ${BX} ${BY}`;
+      const right = i === 2 ? `L${BX} ${BY + 12} L300 ${BY + 12} L300 ${TOP - 2} Z` : `Q${cp(x1)} ${x1} ${TOP} Z`;
+      segs.appendChild(el('path', { d: `${left} ${right}`, fill: on ? '#ffa53d' : '#fffdf6', stroke: 'none' }));
+      if (i > 0) segs.appendChild(el('path', { d: `M${x0} ${TOP} Q${cp(x0)} ${BX} ${BY}`, fill: 'none', 'stroke-width': '2.4' }));
       for (let k = 1; k < 3; k++) {   // 구간 안 잔눈금 (해시계 느낌)
         const xk = x0 + (x1 - x0) * k / 3;
         segs.appendChild(el('path', { d: `M${xk} ${TOP} Q${xk + (BX - xk) * .25} ${BY - 8} ${BX} ${BY}`, fill: 'none', 'stroke-width': '1', 'stroke-opacity': '.25' }));
