@@ -1827,27 +1827,29 @@
     const svg = $('bang'); if (!svg) return;
     const H = '#9a7442', cols = [];
     if (rank <= 4) for (let k = 1; k <= 7; k++) cols.push(k);
-    else { cols.push(1, 0); for (let k = rank - 2; k <= rank + 2; k++) cols.push(k); }   // 0 = ⋯
-    const W = 27, x0 = 236;   // 맨 오른쪽 줄 중심
+    else { cols.push(1, 0); for (let k = rank - 2; k <= rank + 2; k++) cols.push(k); }   // 0 = ⋮ (사이 생략)
+    // 한지(48~232) 안쪽을 7칸으로 똑같이 나눔 · 오른쪽 칸부터 장원
+    const PL = 40, PR = 240, PT = 56, PB = 208, L = PL + 8, R = PR - 8, W = (R - L) / 7;
+    const cx = i => R - W * (i + .5);
+    const Y = { title: 75, rule: 85, colTop: 89, rank: 104, name: 124, step: 17, colBot: PB - 8, seal: PB - 28 };
     let g = `<g stroke="${H}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">`;
-    // 기와 지붕 · 기둥 · 한지
-    g += `<path d="M10 34 Q140 18 270 34 L262 46 L18 46 Z" fill="#d9c49b"/>`;
-    g += `<path d="M24 46 L256 46" stroke-width="2"/>`;
-    g += `<rect x="22" y="46" width="12" height="172" fill="#e2c08a"/><rect x="246" y="46" width="12" height="172" fill="#e2c08a"/>`;
-    g += `<rect x="40" y="56" width="200" height="152" fill="#fffaf0"/>`;
+    g += `<path d="M10 34 Q140 18 270 34 L262 46 L18 46 Z" fill="#d9c49b"/>`;                 // 기와 지붕
+    g += `<rect x="22" y="46" width="12" height="172" fill="#e2c08a"/><rect x="246" y="46" width="12" height="172" fill="#e2c08a"/>`;   // 기둥
+    g += `<rect x="${PL}" y="${PT}" width="${PR - PL}" height="${PB - PT}" fill="#fffaf0"/>`;   // 한지
     g += `</g>`;
-    g += `<text x="140" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#8a6f45">${era} 장원급제 방</text>`;
-    g += `<path d="M48 84 L232 84" stroke="${H}" stroke-width="1.2" stroke-opacity=".5"/>`;
+    g += `<text x="140" y="${Y.title}" text-anchor="middle" font-size="12" font-weight="700" fill="#8a6f45">${era} 장원급제 방</text>`;
+    g += `<path d="M${L} ${Y.rule} L${R} ${Y.rule}" stroke="${H}" stroke-width="1.2" stroke-opacity=".5"/>`;
+    for (let k = 1; k < 7; k++) g += `<path d="M${R - W * k} ${Y.colTop} L${R - W * k} ${Y.colBot}" stroke="${H}" stroke-width="1" stroke-opacity=".25"/>`;
     cols.forEach((r, i) => {
-      const cx = x0 - i * W;
-      if (i > 0) g += `<path d="M${cx + W / 2} 88 L${cx + W / 2} 200" stroke="${H}" stroke-width="1" stroke-opacity=".25"/>`;
-      if (r === 0) { g += `<text x="${cx}" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#b79a68">⋮</text>`; return; }
-      const me = r === rank, top = r === 1 ? '장원' : `${r}위`;
-      if (me) g += `<g class="me"><rect x="${cx - 12}" y="88" width="24" height="112" rx="4" fill="#ffe3b8" stroke="#ffb35c" stroke-width="1.6"/></g>`;
-      g += `<text x="${cx}" y="102" text-anchor="middle" font-size="${r === 1 ? 11 : 10}" font-weight="700" fill="${me ? '#ff8a00' : r === 1 ? '#8a6f45' : '#b79a68'}">${top}</text>`;
-      const name = me ? ['나'] : ['○', '○', '○'];
-      name.forEach((c, k) => { g += `<text x="${cx}" y="${me ? 140 : 124 + k * 18}" text-anchor="middle" font-size="${me ? 16 : 12}" font-weight="700" fill="${me ? '#1a1a1a' : '#cdb48a'}">${c}</text>`; });
-      if (me) g += `<g class="me"><circle cx="${cx}" cy="178" r="10" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2"/><text x="${cx}" y="182" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">及</text></g>`;
+      const x = cx(i).toFixed(1);
+      if (r === 0) { g += `<text x="${x}" y="${Y.name + Y.step + 5}" text-anchor="middle" font-size="16" font-weight="700" fill="#b79a68">⋮</text>`; return; }
+      const me = r === rank, label = r === 1 ? '장원' : `${r}위`;
+      if (me) g += `<g class="me"><rect x="${(cx(i) - W / 2 + 2).toFixed(1)}" y="${Y.colTop + 1}" width="${(W - 4).toFixed(1)}" height="${Y.colBot - Y.colTop - 2}" rx="4" fill="#ffe3b8" stroke="#ffb35c" stroke-width="1.6"/></g>`;
+      const fs = label.length > 3 ? 8.5 : 10;   // 124위처럼 긴 순위는 살짝 작게
+      g += `<text x="${x}" y="${Y.rank}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${me ? '#ff8a00' : r === 1 ? '#8a6f45' : '#b79a68'}">${label}</text>`;
+      if (me) g += `<text x="${x}" y="${Y.name + Y.step + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="#1a1a1a">나</text>`;
+      else for (let k = 0; k < 3; k++) g += `<text x="${x}" y="${Y.name + k * Y.step}" text-anchor="middle" font-size="12" font-weight="700" fill="#cdb48a">○</text>`;
+      if (me) g += `<g class="me"><circle cx="${x}" cy="${Y.seal}" r="9.5" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2"/><text x="${x}" y="${Y.seal + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">及</text></g>`;
     });
     svg.innerHTML = g;
   }
