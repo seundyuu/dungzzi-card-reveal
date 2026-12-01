@@ -454,7 +454,7 @@
   /* 03 앙부일구 그래프 (v2-stamp): 큰 덩찌 대신 해시계 카드 + 카드 위로 고개 내민 작은 덩찌 */
   .time .time__char, .time .time__shadow, .time[data-time] [data-only].time__char, .time[data-time] [data-only].time__shadow { display: none !important; }
   .dial { left: 24px; top: 268px; width: 327px; height: 254px; box-sizing: border-box; padding: 20px 0 0; display: flex;   /* 카드 배경 없이 해시계만 */ flex-direction: column; align-items: center; }
-  .dial__svg { display: block; overflow: visible; width: 250px; height: 192px; }
+  .dial__svg { display: block; overflow: visible; width: 254px; height: 196px; }
   .dial__cap { margin-top: 4px; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 12px; }
   .time__mini { left: 0; top: 250px; width: 96px; height: 96px; object-fit: cover; z-index: 2; }
   .time .time__bubble { left: 100px; top: 262px; width: auto; align-items: flex-start; z-index: 3; }
@@ -866,14 +866,22 @@
       <!-- 앙부일구(해시계) 그래프: 십이시진별 공부량 + 가장 많이 공부한 시진에 그림자 바늘 -->
       <div class="dial" aria-label="시간대별 공부량 해시계 그래프">
         
-        <svg class="dial__svg" viewBox="0 0 300 230" width="300" height="230" aria-hidden="true">
-          <g filter="url(#ink-a)" stroke="#333" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-            <rect x="80" y="205" width="140" height="13" rx="6.5" fill="#b9853f"/>
-            <path d="M118 188 L182 188 L188 206 L112 206 Z" fill="#d9a656"/>
-            <path d="M14 66 A136 128 0 0 0 286 66 Z" fill="#e8bd66"/>
-            <path d="M26 66 A124 114 0 0 0 274 66 Z" fill="#fff6df" stroke-width="2"/>
-            <g id="dial-segs" stroke-width="1"></g>
-            <rect x="8" y="60" width="284" height="11" rx="5.5" fill="#e8bd66"/>
+        <svg class="dial__svg" viewBox="0 0 300 232" width="300" height="232" aria-hidden="true">
+          <ellipse cx="150" cy="219" rx="104" ry="9" fill="#000" opacity=".07"/>
+          <g filter="url(#ink-a)" stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <!-- 뒷다리 · 기둥 · 앞다리: 덩찌 발처럼 짧고 둥글게 -->
+            <rect x="100" y="194" width="22" height="20" rx="10" fill="#dfae5f"/>
+            <rect x="178" y="194" width="22" height="20" rx="10" fill="#dfae5f"/>
+            <path d="M124 172 Q150 182 176 172 L182 202 Q150 212 118 202 Z" fill="#eebd6b"/>
+            <rect x="66" y="198" width="34" height="18" rx="9" fill="#eebd6b"/>
+            <rect x="200" y="198" width="34" height="18" rx="9" fill="#eebd6b"/>
+            <path d="M84 200 L216 200" stroke-width="3"/>
+            <!-- 그릇: 통통한 반구 -->
+            <path d="M16 66 A134 124 0 0 0 284 66 Z" fill="#f2c879"/>
+            <path d="M29 66 A121 110 0 0 0 271 66 Z" fill="#fffdf6" stroke-width="2.4"/>
+            <g id="dial-segs" stroke-width="1.6"></g>
+            <rect x="8" y="57" width="284" height="15" rx="7.5" fill="#f7d58e"/>
+            <g stroke="none" fill="#333"><circle cx="40" cy="64.5" r="2.2"/><circle cx="105" cy="64.5" r="2.2"/><circle cx="195" cy="64.5" r="2.2"/><circle cx="260" cy="64.5" r="2.2"/></g>
             <g id="dial-needle"></g>
           </g>
           <g id="dial-labels" font-size="12" font-weight="700" text-anchor="middle" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"></g>
@@ -1523,19 +1531,19 @@
     const wedge = (a, b) => `M${a} ${TOP} Q${a + (BX - a) * .25} ${BY - 8} ${BX} ${BY} Q${b + (BX - b) * .25} ${BY - 8} ${b} ${TOP} Z`;
     SLOTS.forEach((o, i) => {
       const x0 = x(i), x1 = x(i + 1), on = i === pk;
-      segs.appendChild(el('path', { d: wedge(x0, x1), fill: on ? '#ff9d2e' : '#fff6df', 'stroke-width': '2' }));
+      segs.appendChild(el('path', { d: wedge(x0, x1), fill: on ? '#ffa53d' : '#fffdf6', 'stroke-width': '2.4' }));
       for (let k = 1; k < 3; k++) {   // 구간 안 잔눈금 (해시계 느낌)
         const xk = x0 + (x1 - x0) * k / 3;
         segs.appendChild(el('path', { d: `M${xk} ${TOP} Q${xk + (BX - xk) * .25} ${BY - 8} ${BX} ${BY}`, fill: 'none', 'stroke-width': '1', 'stroke-opacity': '.25' }));
       }
       const cx = (x0 + x1) / 2;
-      labels.appendChild(el('text', on ? { x: cx, y: TOP - 10, fill: '#ff8a00', 'font-size': '15', 'font-weight': '800' } : { x: cx, y: TOP - 10 }, o.name));
+      labels.appendChild(el('text', on ? { x: cx, y: TOP - 14, fill: '#ff8a00', 'font-size': '15', 'font-weight': '800' } : { x: cx, y: TOP - 14 }, o.name));
       labels.appendChild(el('text', { x: cx + (BX - cx) * .12, y: TOP + 22, 'font-size': '10', 'font-weight': '600', fill: on ? '#fff' : '#8a7a5a', stroke: 'none' }, o.hours));
     });
     const mx = (x(pk) + x(pk + 1)) / 2;
     needle.append(
-      el('path', { d: `M${BX} ${BY - 4} L${mx + (BX - mx) * .3} ${TOP + 40}`, stroke: '#333', 'stroke-width': '4', 'stroke-linecap': 'round' }),
-      el('circle', { cx: BX, cy: BY - 4, r: '5.5', fill: '#333' }));
+      el('path', { d: `M${BX} ${BY - 6} L${mx + (BX - mx) * .3} ${TOP + 40}`, stroke: '#333', 'stroke-width': '5', 'stroke-linecap': 'round' }),
+      el('circle', { cx: BX, cy: BY - 6, r: '7', fill: '#fffdf6', 'stroke-width': '3' }));
     $('dial-cap').textContent = SLOTS[pk].cap;
   }
   const time = $('time');
