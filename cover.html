@@ -636,6 +636,7 @@
   .time.is-behind, .story.is-behind { opacity: 1 !important; z-index: 47 !important; transition: none !important; }
   .time.is-front, .story.is-front { z-index: 48 !important; }
   /* 인스타 스토리처럼 자동 넘김: 현재 칸이 AUTO_MS 동안 채워진 뒤 다음 장 */
+  .is-paused .time__progress i.is-current::after, .is-paused .story__progress i.is-current::after { animation-play-state: paused; }   /* 일시정지: 진행 막대도 멈춤 */
   .time__progress i, .story__progress i { position: relative; overflow: hidden; }
   .time__progress i.is-current::after, .story__progress i.is-current::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .6); transform-origin: 0 50%; animation: progFill var(--auto-ms, 5s) linear both; }
   @keyframes progFill { from { transform: scaleX(0); } to { transform: none; } }
@@ -1159,6 +1160,7 @@
 
   <div class="controls">
   <button class="replay" id="replay">다시 재생</button>
+  <button class="replay" id="pause" type="button" aria-pressed="false">일시정지</button>
   <button class="replay" id="cond-open" type="button" aria-controls="cond">조건 바꾸기</button>
   </div>
   <!-- 조건 패널: 정책(Figma spec 00~08)대로 03 시간대 · 05 밥그릇 · 06 건너뛰기 · 08 덩찌 12종이 바뀜 -->
@@ -1617,18 +1619,32 @@
   }
   // 자동 넘김 (5초). 진행 표시: 지난 장은 채움, 현재 장은 5초 동안 왼쪽부터 채워짐
   const AUTO_MS = 5000;
-  var autoT = 0;
-  function stopAuto() { clearTimeout(autoT); }
+  var autoT = 0, autoEl = null, autoLeft = 0, autoAt = 0, paused = false, held = false;
+  function stopAuto() { clearTimeout(autoT); autoT = 0; }
+  function armAuto() {   // 남은 시간만큼 다시 예약
+    stopAuto(); autoAt = Date.now();
+    const el = autoEl;
+    autoT = setTimeout(() => {
+      if (STEPS[step] === el && !el.classList.contains('is-hidden') && !el.classList.contains('is-leaving')) goStep(step + 1);
+    }, autoLeft);
+  }
+  // 재생 · 정지: 아래 「일시정지」 버튼(계속 멈춤) 또는 화면을 꾹 누르는 동안(잠깐 멈춤). 진행 막대도 같이 멈췄다 이어짐
+  function setPaused(on) {
+    if (on === paused) return;
+    paused = on;
+    screen.classList.toggle('is-paused', on);
+    if (on) { if (autoT) { autoLeft = Math.max(0, autoLeft - (Date.now() - autoAt)); stopAuto(); } }
+    else if (autoEl && STEPS[step] === autoEl && !autoEl.classList.contains('is-hidden')) armAuto();
+  }
   function startAuto(el) {
     stopAuto();
+    autoEl = el; autoLeft = AUTO_MS;
     const k = STEPS.indexOf(el);
     const bars = el.querySelectorAll('.time__progress i, .story__progress i');
     bars.forEach((b, i) => { b.classList.toggle('is-on', i < k); b.classList.remove('is-current'); });
     void el.offsetWidth;
     bars[k]?.classList.add('is-current');
-    autoT = setTimeout(() => {
-      if (STEPS[step] === el && !el.classList.contains('is-hidden') && !el.classList.contains('is-leaving')) goStep(step + 1);
-    }, AUTO_MS);
+    if (!paused) armAuto();   // 정지 중이면 새 장도 멈춘 채로 시작
   }
   function leave(el) {
     el.classList.add('is-leaving');
@@ -1986,7 +2002,20 @@
   const startAt = new URLSearchParams(location.search).get('start');
   const start = PAGE === 'result' ? showResult : PAGE === 'time' ? startTime : PAGE === 'mypage' ? showMypage
               : (PAGE === 'cover' || startAt === 'cover') ? showCover : showPopup;
-  $('replay').addEventListener('click', start);
+  $('replay').addEventListener('click', () => { manualPause(false); start(); });
+  const pauseBtn = $('pause');
+  function manualPause(on) { pauseBtn.textContent = on ? '재생' : '일시정지'; pauseBtn.setAttribute('aria-pressed', on); setPaused(on); }
+  pauseBtn.addEventListener('click', () => manualPause(!paused));
+  // 꾹 누르기(0.25초 이상) = 누르는 동안만 정지, 손을 떼면 이어서 재생 · 그때는 다음 장으로 넘어가지 않음
+  let holdT = 0;
+  screen.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.time, .story') || pauseBtn.getAttribute('aria-pressed') === 'true') return;
+    holdT = setTimeout(() => { held = true; setPaused(true); }, 250);
+  });
+  const release = () => { clearTimeout(holdT); if (held) setTimeout(() => { held = false; setPaused(false); }, 0); };
+  screen.addEventListener('pointerup', release);
+  screen.addEventListener('pointercancel', release);
+  screen.addEventListener('click', e => { if (held) { e.stopPropagation(); e.preventDefault(); } }, true);
   start();
 </script>
 </body>
