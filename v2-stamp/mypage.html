@@ -464,7 +464,7 @@
   @keyframes dialNeedle { from { opacity: 0; transform: rotate(-70deg); } to { opacity: 1; transform: none; } }
 
   /* 기록 3장(03·04·05) 공통: 소품이 주인공 · 바닥 그림자 같은 높이 · 소품 선은 배경보다 한 단계 진하게 */
-  .hero-shadow { left: 72px; top: 492px; width: 230px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, .07); }
+  .hero-shadow { left: 60px; top: 492px; width: 255px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, .07); }
   .story[data-story="bowl"] .story__char, .story[data-story="bowl"] .story__bubble, .story__art--soban { display: none !important; }
   .sura { left: 47px; top: 284px; width: 280px; height: 220px; overflow: visible; }
   .story.is-entering .sura .bowl { animation: bowlDrop .45s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(.35s + var(--i) * 40ms); }
@@ -472,10 +472,10 @@
   .story[data-story="quiz"] .story__art--hanok { opacity: .3 !important; }
   /* 05 수라상 아래: 신분은 밥그릇으로 오르니 「다음 신분까지 밥 N그릇」을 여기로 */
   .hero-cap { left: 50%; top: 506px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
-  .bang { left: 47px; top: 266px; width: 280px; height: 230px; overflow: visible; }
+  .bang { left: 47px; top: 283px; width: 280px; height: 230px; overflow: visible; }
   .story.is-entering .bang .me { animation: bangMe .7s cubic-bezier(.34,1.56,.64,1) .6s both; transform-box: fill-box; transform-origin: center; }
   /* 장원: 방 위로 꽃잎(사각 꽃가루) 한 번 흩날림 */
-  .petals { display: none; left: 187px; top: 330px; width: 0; height: 0; z-index: 3; }
+  .petals { display: none; left: 187px; top: 347px; width: 0; height: 0; z-index: 3; }
   .story.is-champ .petals { display: block; }
   .petals i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 1.5px; opacity: 0; }
   .story.is-champ.is-entering .petals i { animation: petal 1.4s cubic-bezier(.22,1,.36,1) calc(.7s + var(--d)) both; }
@@ -1831,37 +1831,34 @@
   }
   let POSES = null;
   // 06 방(榜): 오른쪽부터 세로줄로 장원(1위) · ⋯ · 내 앞뒤 순위. 내 줄만 주황 바탕 + 「나」 + 인장, 다른 이름은 ○○○
+  // 06 방(榜) — Figma 「장원급제 수정」(506:3706) 기준: 6칸(23px 글자 칸 + 4 + 구분선 + 4 = 31px 간격), 왼쪽→오른쪽으로 순위가 높아짐
   function drawBang(era, rank) {
     const svg = $('bang'); if (!svg) return;
-    const H = '#9a7442', cols = [];
-    if (rank <= 4) for (let k = 1; k <= 7; k++) cols.push(k);
-    else { cols.push(1, 0); for (let k = rank - 2; k <= rank + 2; k++) cols.push(k); }   // 0 = ⋮ (사이 생략)
-    // 한지(48~232) 안쪽을 7칸으로 똑같이 나눔 · 오른쪽 칸부터 장원
-    const PL = 40, PR = 240, PT = 56, PB = 208, L = PL + 8, R = PR - 8, W = (R - L) / 7;
-    const cx = i => R - W * (i + .5);
-    const Y = { title: 75, rule: 85, colTop: 89, rank: 104, name: 124, step: 17, colBot: PB - 8, seal: PB - 28 };
+    const H = '#9a7442';
+    // 보이는 6칸: 3위 이내면 6~1위, 아니면 내 뒤 2명 · 나 · 내 앞 3명
+    const ranks = rank <= 3 ? [6, 5, 4, 3, 2, 1] : [rank + 2, rank + 1, rank, rank - 1, rank - 2, rank - 3];
+    const champ = rank === 1, X0 = 52, P = 31, colL = i => X0 + P * i, colC = i => colL(i) + 11.5;
     let g = `<g stroke="${H}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">`;
-    g += `<path d="M10 34 Q140 18 270 34 L262 46 L18 46 Z" fill="#d9c49b"/>`;                 // 기와 지붕
+    g += `<path d="M10 34 Q140 18 270 34 L262 46 L18 46 Z" fill="#d9c49b"/>`;                                    // 기와 지붕
     g += `<rect x="22" y="46" width="12" height="172" fill="#e2c08a"/><rect x="246" y="46" width="12" height="172" fill="#e2c08a"/>`;   // 기둥
-    g += `<rect x="${PL}" y="${PT}" width="${PR - PL}" height="${PB - PT}" fill="#fffaf0"/>`;   // 한지
+    g += `<rect x="34" y="56" width="212" height="152" fill="#fffaf0"/>`;                                           // 한지
     g += `</g>`;
-    g += `<text x="140" y="${Y.title}" text-anchor="middle" font-size="12" font-weight="700" fill="#8a6f45">${era} 장원급제 방</text>`;
-    g += `<path d="M${L} ${Y.rule} L${R} ${Y.rule}" stroke="${H}" stroke-width="1.2" stroke-opacity=".5"/>`;
-    for (let k = 1; k < 7; k++) g += `<path d="M${R - W * k} ${Y.colTop} L${R - W * k} ${Y.colBot}" stroke="${H}" stroke-width="1" stroke-opacity=".25"/>`;
-    cols.forEach((r, i) => {
-      const x = cx(i).toFixed(1);
-      if (r === 0) { g += `<text x="${x}" y="${Y.name + Y.step + 5}" text-anchor="middle" font-size="16" font-weight="700" fill="#b79a68">⋮</text>`; return; }
-      const me = r === rank, label = r === 1 ? '장원' : `${r}위`;
-      if (me) g += `<g class="me"><rect x="${(cx(i) - W / 2 + 2).toFixed(1)}" y="${Y.colTop + 1}" width="${(W - 4).toFixed(1)}" height="${Y.colBot - Y.colTop - 2}" rx="4" fill="#ffe3b8" stroke="#ffb35c" stroke-width="1.6"/></g>`;
-      const fs = label.length > 3 ? 8.5 : 10;   // 124위처럼 긴 순위는 살짝 작게
-      g += `<text x="${x}" y="${Y.rank}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${me ? '#ff8a00' : r === 1 ? '#8a6f45' : '#b79a68'}">${label}</text>`;
-      if (me) g += `<text x="${x}" y="${Y.name + Y.step + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="#1a1a1a">나</text>`;
-      else for (let k = 0; k < 3; k++) g += `<text x="${x}" y="${Y.name + k * Y.step}" text-anchor="middle" font-size="12" font-weight="700" fill="#cdb48a">○</text>`;
-      if (me && r === 1) g += `<g class="me"><rect x="${(cx(i) - 10).toFixed(1)}" y="${Y.seal - 22}" width="20" height="34" rx="3" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2" transform="rotate(-6 ${x} ${Y.seal - 5})"/><text x="${x}" y="${Y.seal - 9}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">壯</text><text x="${x}" y="${Y.seal + 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">元</text></g>`;
-      else if (me) g += `<g class="me"><circle cx="${x}" cy="${Y.seal}" r="9.5" fill="#ff8a00" stroke="#e06f00" stroke-width="1.2"/><text x="${x}" y="${Y.seal + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">及</text></g>`;
+    g += `<text x="140" y="81" text-anchor="middle" font-family="ChosunCentennial, 'Nanum Myeongjo', serif" font-size="14" letter-spacing="-0.2" fill="#8a6f45">장원급제 방</text>`;
+    const T = 'font-family="Pretendard, sans-serif" font-size="11" font-weight="600" letter-spacing="-0.2" text-anchor="middle"';
+    ranks.forEach((r, i) => {
+      const x = colC(i), me = r === rank, label = r === 1 ? '장원' : `${r}위`, fs = label.length > 3 ? 9.5 : 11;
+      if (i < 5) g += `<path d="M${colL(i) + 27.5} 94.5 L${colL(i) + 27.5} 192.5" stroke="${H}" stroke-opacity=".25" stroke-width="1"/>`;   // 칸 구분선
+      if (me) g += `<g class="me"><rect x="${colL(i) - 4}" y="90" width="31" height="105" rx="4" fill="#ffe3b8" stroke="#ffb35c" stroke-width="1"/></g>`;
+      g += `<text x="${x}" y="103.5" ${T} font-size="${fs}" fill="${me ? '#ff8a00' : '#b79a68'}">${label}</text>`;
+      if (me) g += `<text x="${x}" y="${champ ? 138 : 149}" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="16" font-weight="700" fill="#1a1a1a">나</text>`;
+      else [122.5, 141.5, 160.5].forEach(y => { g += `<text x="${x}" y="${y}" ${T} fill="#cdb48a">○</text>`; });
+      if (me && champ) {   // 壯元 직인 (-7.31° 기울임)
+        g += `<g class="me" transform="rotate(-7.31 ${x} 170)"><rect x="${x - 10.5}" y="151" width="21" height="38" rx="4" fill="#ff8a00" stroke="#e06f00" stroke-width="1"/>`;
+        g += `<text x="${x}" y="166.5" ${T} fill="#fff">壯</text><text x="${x}" y="181.5" ${T} fill="#fff">元</text></g>`;
+      }
     });
-    if (rank === 1) {   // 어사화: 지붕에서 장원 칸 쪽으로 늘어진 꽃가지
-      const ax = cx(0);
+    if (champ) {   // 어사화: 지붕에서 내 칸(맨 오른쪽) 쪽으로 늘어진 꽃가지
+      const ax = colC(ranks.indexOf(1));
       g += `<g class="me"><path d="M${ax - 34} 22 Q${ax - 6} 26 ${ax + 4} 52 Q${ax + 10} 70 ${ax + 2} 84" fill="none" stroke="${H}" stroke-width="2.2" stroke-linecap="round"/>`;
       [[-30, 22], [-18, 24], [-6, 32], [2, 44], [6, 58], [6, 72], [2, 84]].forEach(([dx, y], k) => {
         g += `<circle cx="${(ax + dx).toFixed(1)}" cy="${y}" r="${k % 2 ? 5.5 : 6.5}" fill="${k % 2 ? '#ffd9a8' : '#ffb35c'}" stroke="#e08a2b" stroke-width="1"/>`;
@@ -1926,7 +1923,7 @@
     rk.classList.toggle('is-champ', champ);
     rk.querySelector('.story__title').innerHTML = champ ? `<em>${COND.era} 장원 급제</em>를<br>이루었소!` : `<em>${COND.era} ${COND.rankNo}위</em>라는<br>성과를 달성하였소`;
     rk.querySelector('.story__sub').textContent = champ ? '어사화를 꽂을 자격이 있구먼' : '장원 급제가 코앞이구먼';
-    rk.querySelector('.story__hint').textContent = champ ? '장원의 덩찌 보러가기 >' : '나만의 덩찌 보러가기 >';
+    rk.querySelector('.story__hint').textContent = '나만의 덩찌 보러가기 >';
     STEPS = COND.ranked ? ALL_STEPS : ALL_STEPS.slice(0, 3);   // 미참여면 06 없이 05 → 07
     screen.classList.toggle('no-rank', !COND.ranked);
   }
