@@ -454,8 +454,9 @@
   /* 03 앙부일구 그래프 (v2-stamp): 큰 덩찌 대신 해시계 카드 + 카드 위로 고개 내민 작은 덩찌 */
   .time .time__char, .time .time__shadow, .time[data-time] [data-only].time__char, .time[data-time] [data-only].time__shadow { display: none !important; }
   /* 03 = 덩찌 없이 해시계가 덩찌 자리(가운데, 280px 폭)를 차지 · 말풍선 없음 */
-  .dial { left: 47px; top: 280px; width: 280px; height: 252px; display: flex; flex-direction: column; align-items: center; }
-  .dial__svg { display: block; overflow: visible; width: 280px; height: 217px; }
+  .dial { left: 46.5px; top: 295.6px; width: 281px; height: 218px; display: flex; flex-direction: column; align-items: center; }
+  .dial__svg { display: block; overflow: visible; width: 281px; height: 217.4px; }
+  #dial-labels, .dial__cap { display: none; }   /* Figma 506:4564: 해시계 글자 · 캡션 없음 */
   .dial__cap { margin-top: 8px; white-space: nowrap; font-size: 13px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
   .time__mini, .time .time__bubble { display: none !important; }
   .time.is-entering .dial { animation: timePop .6s cubic-bezier(.34,1.56,.64,1) .3s both; }
@@ -471,7 +472,10 @@
   @keyframes bowlDrop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
   /* 배경 교체: 04 달력 = 소나무 · 산 · 구름 / 06 방 = 한옥 (방은 관아 앞에 붙는 것) */
   /* 05 수라상 아래: 신분은 밥그릇으로 오르니 「다음 신분까지 밥 N그릇」을 여기로 */
-  .hero-cap { left: 50%; top: 506px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600; color: #ff8a00; background: #fff5de; border-radius: 100px; padding: 4px 10px; }
+  .sura-bubble { right: 104px; top: 214px; height: 46px; display: flex; align-items: center; z-index: 2; }   /* 꼬리 끝을 굴비 바로 왼쪽(x 271)에 고정 — 글자가 길거나 폰트가 넓어도 왼쪽으로만 늘어나 굴비를 덮지 않음 */
+  .sura-bubble p { background: #fff; border-radius: 16px; padding: 12px; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.2px; color: #555; white-space: nowrap; }
+  .sura-bubble__tail { display: block; flex: none; margin-left: -1px; }   /* 꼬리가 오른쪽 굴비를 가리킴 = 굴비가 하는 말 */
+  .story.is-entering .sura-bubble { animation: storyBubble .5s cubic-bezier(.34,1.56,.64,1) .55s both; }
   .bang { left: 47px; top: 283px; width: 280px; height: 230px; overflow: visible; }
   .story.is-entering .bang .me { animation: bangMe .7s cubic-bezier(.34,1.56,.64,1) .6s both; transform-box: fill-box; transform-origin: center; }
   /* 장원: 방 위로 꽃잎(사각 꽃가루) 한 번 흩날림 */
@@ -542,7 +546,7 @@
   .story.is-leaving { opacity: 0; pointer-events: none; }
   .story[data-story="quiz"] { background: linear-gradient(to bottom, #f9e0e3 0%, #fff 50%, #fff 100%); }   /* 04 = 분홍 + 소나무·산 (06과 교체) */
   .story[data-story="bowl"] { background: linear-gradient(to bottom, #ffdf9b 0%, #fff 50%, #fff 100%); }
-  .story[data-story="rank"] { background: linear-gradient(to bottom, #c0e697 0%, #fff 50%, #fff 100%); }   /* 06 = 연두 + 한옥 (Figma 506:4551) */
+  .story[data-story="rank"] { background: linear-gradient(to bottom, #f9e0e3 0%, #fff 50%, #fff 100%); }   /* 06 = 분홍 + 소나무·산 (Figma 506:4564) */
 
   /* 상태바 (9:41 · 아이콘 모두 흰색) */
   .story__status { top: 0; left: 0; width: 375px; height: 48px; padding: 4px 30px 0 50px; display: flex; align-items: center; justify-content: space-between; }
@@ -570,15 +574,19 @@
   /* 04 구도 = 왼쪽 큰 덩찌 + 오른쪽 한지 족자(도장판) · 배경 소품과 같은 금빛 베이지 선 */
   /* 04 = 덩찌 없이 한지 족자 도장판이 가운데 덩찌 자리를 차지 · 말풍선 없음 */
   .story[data-story="quiz"] .story__char, .story[data-story="quiz"] .story__bubble { display: none !important; }
-  .stamp { left: 67px; top: 286px; width: 240px; padding: 16px 14px 16px; box-sizing: border-box; background: #fbf3e0; border-left: 1.8px solid #9a7442; border-right: 1.8px solid #9a7442; }
-  .stamp::before, .stamp::after { content: ""; position: absolute; left: -8px; right: -8px; height: 8px; border-radius: 4px; background: #e9d2a3; border: 1.8px solid #9a7442; }
-  .stamp::before { top: -6px; }
-  .stamp::after { bottom: -6px; }
-  .stamp__head { text-align: center; font-size: 15px; font-weight: 700; color: #8a6f45; margin-bottom: 10px; letter-spacing: -.2px; }
+  /* 04 도장판 = 가로 두루마리 족자 (참고: 비단 장황 + 양끝 축) */
+  .stamp { left: 18px; top: 296px; width: 339px; height: 196px; display: flex; align-items: stretch; }
+  .stamp__rod { position: relative; flex: none; width: 10px; margin: -10px 0; border-radius: 5px; background: linear-gradient(90deg, #5b3d24, #7a5434 45%, #4e3320); }
+  .stamp__rod::before, .stamp__rod::after { content: ""; position: absolute; left: -2px; right: -2px; height: 8px; border-radius: 3px; background: #3f2a19; }
+  .stamp__rod::before { top: -4px; }
+  .stamp__rod::after { bottom: -4px; }
+  .stamp__silk { flex: none; width: 30px; background: #cfc79c url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%200%20L24%2012%20L12%2024%20L0%2012%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23a8955e%22%20stroke-width%3D%22.9%22%20stroke-opacity%3D%22.7%22/%3E%3Cg%20fill%3D%22%23c4a24f%22%20fill-opacity%3D%22.85%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.6%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229.2%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214.8%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%229.2%22%20cy%3D%2212%22%20r%3D%221.3%22/%3E%3Ccircle%20cx%3D%2214.8%22%20cy%3D%2212%22%20r%3D%221.3%22/%3E%3C/g%3E%3C/svg%3E") 0 0 / 24px 24px; border-top: 2px solid #5a4630; border-bottom: 2px solid #5a4630; }
+  .stamp__paper { flex: 1; padding: 12px 10px 10px; background: #f8f0dc; border-top: 2px solid #5a4630; border-bottom: 2px solid #5a4630; box-shadow: inset 2px 0 0 #8b7550, inset -2px 0 0 #8b7550; }
+  .stamp__head { text-align: center; font-family: "ChosunCentennial", "Nanum Myeongjo", serif; font-size: 14px; color: #8a6f45; margin-bottom: 6px; letter-spacing: -.2px; }
   .stamp__days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1px; }
-  .stamp__days span { position: relative; z-index: 0; height: 30px; font-size: 0; }
+  .stamp__days span { position: relative; z-index: 0; height: 29px; font-size: 0; }
   .stamp__days span.d::before { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; z-index: -1;
-    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M17.4%2010.1%20L16.8%2013.3%20L14.7%2015.9%20L11.5%2017.2%20L8.5%2017.3%20L5.5%2015.7%20L3.3%2013.1%20L2.6%2010%20L3.2%206.7%20L5.3%204.3%20L8.4%202.7%20L11.7%202.7%20L14.6%204.1%20L16.5%206.9%20Z%22%20fill%3D%22%23fffaf0%22%20stroke%3D%22%239a7442%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center / contain no-repeat; }
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2028%2028%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2214%22%20r%3D%2210%22%20fill%3D%22%23fffaf0%22/%3E%3C/svg%3E") center / contain no-repeat; }
   .stamp__days span.is-on::after { content: ""; position: absolute; left: 50%; top: 50%; width: 21px; height: 21px; margin: -10.5px 0 0 -10.5px;   /* 족자 칸 안에 쏙 */
     background: url("assets/stamp/stamp-bold.png") center / contain no-repeat;   /* 캘린더 상점 Calendar Date_Full 스탬프 (Figma 913:8853) */ transform: rotate(var(--r, -8deg)); }
   .story.is-entering .stamp__days span.is-on::after { animation: stampIn .9s cubic-bezier(.22,1,.36,1) .5s both; }   /* 한 번에, 부드럽게 내려앉음 */
@@ -940,9 +948,14 @@
       </div>
       <!-- 도장판 = 한지 족자 소품 (배경 소품 톤) -->
       <div class="hero-shadow" aria-hidden="true"></div>
+      <!-- 도장판 = 가로 두루마리 족자: 양끝 나무 축 · 비단 장황 · 가운데 한지 -->
       <div class="stamp" aria-label="12월 오늘의 퀴즈 도장판">
-        <p class="stamp__head">12월 도장</p>
-        <div class="stamp__days" id="stamp-days"></div>
+        <i class="stamp__rod"></i><i class="stamp__silk"></i>
+        <div class="stamp__paper">
+          <p class="stamp__head">12월 도장</p>
+          <div class="stamp__days" id="stamp-days"></div>
+        </div>
+        <i class="stamp__silk"></i><i class="stamp__rod"></i>
       </div>
       <div class="story__home"></div>
     </section>
@@ -963,7 +976,7 @@
       <img class="story__char" src="assets/level/2-bob.gif" alt="덩찌">
       <!-- 05 수라상 소품: 먹인 그릇 수만큼 소반 위에 그릇이 쌓임 -->
       <div class="hero-shadow" aria-hidden="true"></div>
-      <p class="hero-cap" id="next-cap">다음 신분까지 밥 7그릇</p>
+      <div class="sura-bubble" aria-hidden="true"><p id="next-cap">다음 신분까지 밥 7그릇</p><svg class="sura-bubble__tail" width="12" height="16" viewBox="0 0 12 16"><path d="M0 1.5 Q0 0 1.3 .8 L11 7 Q12 8 11 9 L1.3 15.2 Q0 16 0 14.5 Z" fill="#fff"/></svg></div>
       <svg class="sura" id="sura" viewBox="0 0 280 220" width="280" height="220" aria-label="이번 달 먹인 밥그릇"></svg>
       <div class="story__art story__art--gulbi" style="left:265px;top:69px;width:92px;height:306px;opacity:.6" aria-hidden="true"><span style="inset:3.17% 9.58% 1.22% 8.68%"><span style="inset:-0.14% 0 -0.14% 0"><img src="assets/story/bg/bowl/8d56d.svg" alt=""></span></span></div>
       <div class="story__bubble" aria-hidden="true">
@@ -974,7 +987,7 @@
     </section>
 
     <section class="story is-hidden" id="story-rank" data-story="rank" aria-label="이번 달 랭킹 성과. 누르면 다음 장으로 넘어갑니다.">
-      <div class="story__art story__art--hanok" style="left:1px;top:205px;width:374px;height:232px;opacity:.6" aria-hidden="true"><span style="inset:78.06% 10.8% 7.1% 10.8%"><span style="inset:-2.61% -0.31% -2.61% -0.31%"><img src="assets/story/bg/quiz/3482d.svg" alt=""></span></span><span style="inset:40.65% 16% 21.29% 16%"><span style="inset:-1.02% -0.2% -0.57% -0.2%"><img src="assets/story/bg/quiz/f4afe.svg" alt=""></span></span><span style="inset:48.39% 20.2% 25.81% 20.2%"><span style="inset:-1.5% -0.4% -1.5% -0.4%"><img src="assets/story/bg/quiz/174f8.svg" alt=""></span></span><span style="inset:32.94% 9.2% 55.48% 9.2%"><span style="inset:-3.35% -0.29% -3.35% -0.29%"><img src="assets/story/bg/quiz/68ce5.svg" alt=""></span></span><span style="inset:12.58% 4.4% 61.29% 4.4%"><span style="inset:-1.48% -0.26% -1.48% -0.26%"><img src="assets/story/bg/quiz/9a2af.svg" alt=""></span></span><span style="inset:13.94% 5.74% 61.29% 4.32%;-webkit-mask:url(assets/story/bg/quiz/de10c.svg) 0.298px -3.143px/341.088px 60.619px no-repeat;mask:url(assets/story/bg/quiz/de10c.svg) 0.298px -3.143px/341.088px 60.619px no-repeat"><span style="inset:-0.87% -0.15% -0.87% -0.15%"><img src="assets/story/bg/quiz/ffa19.svg" alt=""></span></span><span style="inset:31.68% 88.48% 66% 10.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2f24a.svg" alt=""></span></span><span style="inset:32.74% 86.28% 64.94% 12.28%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2f24a.svg" alt=""></span></span><span style="inset:33.65% 84.08% 64.03% 14.48%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/f0946.svg" alt=""></span></span><span style="inset:34.39% 81.88% 63.29% 16.68%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:35% 79.68% 62.68% 18.88%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:35.52% 77.48% 62.16% 21.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:35.94% 75.28% 61.74% 23.28%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:36.26% 73.08% 61.42% 25.48%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:36.52% 70.88% 61.16% 27.68%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:36.71% 68.68% 60.97% 29.88%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:36.87% 66.48% 60.81% 32.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:37% 64.28% 60.68% 34.28%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:37.06% 62.08% 60.61% 36.48%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:37.13% 59.88% 60.55% 38.68%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:37.16% 57.68% 60.52% 40.88%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:37.19% 55.48% 60.48% 43.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:37.23% 53.28% 60.45% 45.28%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:37.23% 51.08% 60.45% 47.48%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:37.23% 48.88% 60.45% 49.68%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:37.23% 46.68% 60.45% 51.88%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:37.23% 44.48% 60.45% 54.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:37.19% 42.28% 60.48% 56.28%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:37.16% 40.08% 60.52% 58.48%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:37.1% 37.88% 60.58% 60.68%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:37.03% 35.68% 60.65% 62.88%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:36.94% 33.48% 60.74% 65.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:36.81% 31.28% 60.87% 67.28%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:36.65% 29.08% 61.03% 69.48%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:36.42% 26.88% 61.26% 71.68%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:36.13% 24.68% 61.55% 73.88%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:35.77% 22.48% 61.9% 76.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:35.32% 20.28% 62.35% 78.28%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/2543b.svg" alt=""></span></span><span style="inset:34.77% 18.08% 62.9% 80.48%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:34.13% 15.88% 63.55% 82.68%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:33.32% 13.68% 64.35% 84.88%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/c9a78.svg" alt=""></span></span><span style="inset:32.39% 11.48% 65.29% 87.08%"><span style="inset:-9.28% -9.28% -9.28% -9.28%"><img src="assets/story/bg/quiz/d734f.svg" alt=""></span></span><span style="inset:8.71% 22% 86.29% 22%"><span style="inset:-7.76% -0.43% -7.76% -0.43%"><img src="assets/story/bg/quiz/ec97b.svg" alt=""></span></span><span style="inset:10.48% 23.6% 88.71% 23.6%"><span style="inset:-26.72% -0.25% -26.72% -0.25%"><img src="assets/story/bg/quiz/f4508.svg" alt=""></span></span><span style="inset:6.45% 77.2% 86.45% 19.96%"><span style="inset:-5.47% -8.47% -5.47% -8.47%"><img src="assets/story/bg/quiz/9283d.svg" alt=""></span></span><span style="inset:6.45% 19.96% 86.45% 77.2%"><span style="inset:-5.47% -8.47% -5.47% -8.47%"><img src="assets/story/bg/quiz/53936.svg" alt=""></span></span><span style="inset:92.9% 4% 3.87% 4%"><span style="inset:-12.03% -0.26% -6.68% -0.26%"><img src="assets/story/bg/quiz/0ebe0.svg" alt=""></span></span></div>
+      <div class="story__art story__art--mount" style="left:-12px;top:330.58px;width:400px;height:155.422px;opacity:.55" aria-hidden="true"><span style="inset:1.94% 2.24% 8.91% 3.31%"><img src="assets/story/bg/rank/3d63f.svg" alt=""></span><span style="inset:2.33% 0.3% 9.3% 3.31%"><span style="inset:-0.44% -0.16% -0.44% -0.16%"><img src="assets/story/bg/rank/5a076.svg" alt=""></span></span></div><div class="story__art story__art--fade" aria-hidden="true"></div><div class="story__art " style="left:34px;top:318px;width:80px;height:25.6px;opacity:.85" aria-hidden="true"><span style="inset:31.01% 7.25% 10.94% 1%"><span style="inset:-3.03% -0.61% -3.03% -0.61%"><img src="assets/story/bg/rank/e4296.svg" alt=""></span></span></div><div class="story__art " style="left:268px;top:300px;width:96px;height:30.72px;opacity:.85" aria-hidden="true"><span style="inset:31.01% 7.25% 10.94% 1%"><span style="inset:-3.03% -0.61% -3.03% -0.61%"><img src="assets/story/bg/rank/deb92.svg" alt=""></span></span></div><div class="story__art " style="left:-35px;top:140px;width:120px;height:38.4px;opacity:.85" aria-hidden="true"><span style="inset:31.01% 7.25% 10.94% 1%"><span style="inset:-3.03% -0.61% -3.03% -0.61%"><img src="assets/story/bg/rank/e9b58.svg" alt=""></span></span></div><div class="story__art story__art--pine" style="left:213px;top:104px;width:170px;height:141.667px;opacity:.7" aria-hidden="true"><span style="inset:11.25% 13.9% 8.5% 10%"><span style="inset:-0.19% -0.17% -0.19% -0.17%"><img src="assets/story/bg/rank/3bae2.svg" alt=""></span></span><span style="inset:0.85% -1.06% 16.46% 13.33%"><span style="inset:-0.34% -0.27% -0.34% -0.27%"><img src="assets/story/bg/rank/a22ae.svg" alt=""></span></span><span style="inset:3% 10.83% 1.5% 3.13%"><span style="inset:-0.29% -0.27% -0.29% -0.27%"><img src="assets/story/bg/rank/34d76.svg" alt=""></span></span></div>
       <div class="story__progress" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></div>
       <header class="story__header">
         <p>2026 12월 실록</p>
@@ -1826,7 +1839,7 @@
     ch.src = lvArt(lv, P.p05); ch.alt = sura ? '밥을 먹는 덩찌' : '배고픈 덩찌';
     // 06은 방(榜) 소품이라 덩찌 없음
     const nc = $('next-cap');
-    nc.hidden = lv >= 9; nc.textContent = `다음 신분까지 밥 ${COND.next}그릇`;
+    nc.textContent = lv >= 9 ? '당분간 배부르겠어' : `다음 신분까지 밥 ${COND.next}그릇`;
     applyMypageLevel(lv);
   }
   let POSES = null;
@@ -1857,6 +1870,13 @@
         g += `<text x="${x}" y="166.5" ${T} fill="#fff">壯</text><text x="${x}" y="181.5" ${T} fill="#fff">元</text></g>`;
       }
     });
+    // 어사화: Figma 506:4564에서 순위와 상관없이 방 오른쪽 위(화면 237,300 · 49×75)에 늘어짐
+    { const ax = 226.5;
+      g += `<g class="me"><path d="M${ax - 34} 22 Q${ax - 6} 26 ${ax + 4} 52 Q${ax + 10} 70 ${ax + 2} 84" fill="none" stroke="${H}" stroke-width="2.2" stroke-linecap="round"/>`;
+      [[-30, 22], [-18, 24], [-6, 32], [2, 44], [6, 58], [6, 72], [2, 84]].forEach(([dx, y], k) => {
+        g += `<circle cx="${(ax + dx).toFixed(1)}" cy="${y}" r="${k % 2 ? 5.5 : 6.5}" fill="${k % 2 ? '#ffd9a8' : '#ffb35c'}" stroke="#e08a2b" stroke-width="1"/>`;
+      });
+      g += `</g>`; }
     svg.innerHTML = g;
   }
   // 05 수라상: 먹인 그릇 수만큼(4그릇당 1개, 최대 15개) 빈 그릇을 탑처럼 쌓고, 맨 위엔 밥 담긴 그릇. 소박형은 그릇 몇 개뿐
